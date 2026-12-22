@@ -55,6 +55,43 @@ export type SequenceFlow = {
   notes?: string[];
 };
 
+/** One arrow in a state diagram. Positions are in the drawing's 760-wide space. */
+export type StateTransition = {
+  /** State names, or the group's label for an arrow that applies to every state inside it. */
+  from: string;
+  to: string;
+  /** Written out on phones and for screen readers. */
+  label: string;
+  points: [number, number][];
+  /** The label as drawn, broken into lines. Leave out when the arrow needs none. */
+  drawn?: { x: number; y: number; anchor?: "start" | "middle" | "end"; lines: string[] };
+};
+
+/** The states something moves through, drawn as a state diagram. */
+export type StateMachine = {
+  title: string;
+  summary: string;
+  height: number;
+  /** `start`: how something enters here from outside. `end`: a final state. */
+  states: { name: string; x: number; y: number; start?: string; end?: boolean }[];
+  /** A dashed frame around states that share an arrow. */
+  group: { label: string; x: number; y: number; w: number; h: number };
+  transitions: StateTransition[];
+  notes?: string[];
+};
+
+export type StageTile = { text: string; sub?: string; tone?: "done" | "active" | "waiting" };
+
+/** Something processed or checked stage by stage. */
+export type StageFlow = {
+  title: string;
+  summary: string;
+  stages: { name: string; detail: string; tiles: StageTile[]; /** Built but not deployed; drawn dashed. */ planned?: boolean }[];
+  /** Language code when tiles show characters of a script, which are then drawn large. */
+  glyphs?: string;
+  notes?: string[];
+};
+
 export type CaseStudy = {
   /** 1. Overview: the main screenshot, shown under the header. */
   hero: ProjectScreenshot;
@@ -74,6 +111,8 @@ export type CaseStudy = {
 
   /** 5. Key request and processing flows, as sequence diagrams. */
   flows: SequenceFlow[];
+  lifecycle?: StateMachine;
+  stages?: StageFlow;
 
   /** 6. Database design. */
   data: {

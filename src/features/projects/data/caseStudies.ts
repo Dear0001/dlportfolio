@@ -128,6 +128,19 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
 
+    stages: {
+      title: "What each layer stops",
+      summary:
+        "Student code is untrusted, so no single check is relied on. Each layer removes one kind of abuse before the next one sees the request.",
+      stages: [
+        { name: "Next.js on Vercel", detail: "The only origin the browser calls. Vouches for who the visitor is.", tiles: [{ text: "Adds the edge secret" }, { text: "Sets the visitor key from the client address" }] },
+        { name: "Spring Boot API", detail: "Reachable from the internet, so it checks again. Never runs student code.", tiles: [{ text: "Ignores forged visitor keys" }, { text: "Rate limit per visitor" }, { text: "20,000-character limit" }, { text: "Listed languages only" }] },
+        { name: "Code runner", detail: "Its own machine, holding nothing else.", planned: true, tiles: [{ text: "Shared secret on every run" }, { text: "Firewall: only the API gets in" }, { text: "4 runs at once, 8 waiting" }, { text: "Refuses to listen publicly without TLS and a sandboxed runtime" }] },
+        { name: "One container per run", detail: "Assumes the code is hostile. Deleted afterwards.", planned: true, tiles: [{ text: "No network" }, { text: "Read-only filesystem" }, { text: "Unprivileged user, no capabilities" }, { text: "Memory, CPU and process caps" }, { text: "Killed at the time limit" }, { text: "Output capped" }] },
+      ],
+      notes: ["Dashed: built and tested, but not deployed yet. The website and API are live."],
+    },
+
     data: {
       summary:
         "Content is a strict hierarchy (category, course, module, lesson, exercise). Learner state hangs off users with composite keys, so 'one progress row per learner per lesson' is enforced by the database, not by code.",
@@ -353,6 +366,39 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
 
+    lifecycle: {
+      title: "Life of an order",
+      summary:
+        "Each move is one SQL update that names the states it may start from, so two people acting at once can't push an order into an impossible state.",
+      height: 372,
+      states: [
+        { name: "Pending payment", x: 75, y: 95, start: "Pays online" },
+        { name: "New", x: 295, y: 95, start: "Pays cash" },
+        { name: "Preparing", x: 480, y: 95 },
+        { name: "Cooking", x: 665, y: 95 },
+        { name: "Ready", x: 665, y: 200 },
+        { name: "Delivering", x: 480, y: 200 },
+        { name: "Completed", x: 480, y: 330, end: true },
+        { name: "Cancelled", x: 75, y: 330, end: true },
+      ],
+      group: { label: "With the shop", x: 215, y: 48, w: 540, h: 194 },
+      transitions: [
+        { from: "Pending payment", to: "New", label: "PayWay confirms the payment", points: [[140, 95], [230, 95]], drawn: { x: 178, y: 72, lines: ["payment", "verified"] } },
+        { from: "New", to: "Preparing", label: "Seller accepts", points: [[360, 95], [415, 95]] },
+        { from: "Preparing", to: "Cooking", label: "Seller moves it on", points: [[545, 95], [600, 95]] },
+        { from: "Cooking", to: "Ready", label: "Seller moves it on", points: [[665, 117], [665, 178]] },
+        { from: "Ready", to: "Delivering", label: "Seller moves it on", points: [[600, 200], [545, 200]] },
+        { from: "Delivering", to: "Completed", label: "Handed over; a cash order is marked paid here", points: [[480, 222], [480, 308]], drawn: { x: 492, y: 264, anchor: "start", lines: ["handed over; a cash order", "is marked paid here"] } },
+        { from: "Pending payment", to: "Cancelled", label: "Buyer cancels, or no payment within 45 minutes", points: [[75, 117], [75, 308]], drawn: { x: 86, y: 205, anchor: "start", lines: ["buyer cancels, or", "45 min unpaid"] } },
+        { from: "With the shop", to: "Cancelled", label: "Seller cancels, giving a reason", points: [[370, 242], [370, 342], [140, 342]], drawn: { x: 255, y: 360, lines: ["seller cancels, with a reason"] } },
+        { from: "Cancelled", to: "New", label: "A payment confirmed late reopens the order", points: [[140, 318], [295, 318], [295, 117]], drawn: { x: 217, y: 296, lines: ["paid after all:", "order reopens"] } },
+      ],
+      notes: [
+        "A prepaid order can't be cancelled by the seller once it is out for delivery. A cash order can, for a buyer who isn't there. The buyer can also cancel a cash order while it is still New.",
+        "If an admin suspends the shop or the buyer, open orders are cancelled. A payment that arrives after that never reopens the order; it is recorded as a refund due.",
+      ],
+    },
+
     data: {
       summary:
         "Money is stored as whole riel in integer columns, with CHECK constraints that keep totals consistent. Orders copy the dish name, price and delivery fee when they are placed, so later edits never change an old order.",
@@ -564,6 +610,35 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     ],
 
+    lifecycle: {
+      title: "Life of a Live Share session",
+      summary:
+        "Losing the connection is normal on a free host, so it is a state of its own, not an error. Only the host, or a full day without them, ends a session.",
+      height: 320,
+      states: [
+        { name: "Sharing", x: 130, y: 110, start: "Host starts" },
+        { name: "Paused", x: 130, y: 210 },
+        { name: "Host away", x: 420, y: 110 },
+        { name: "Service asleep", x: 680, y: 110 },
+        { name: "Ended", x: 420, y: 290, end: true },
+      ],
+      group: { label: "Host connected", x: 10, y: 48, w: 260, h: 202 },
+      transitions: [
+        { from: "Sharing", to: "Paused", label: "Host pauses", points: [[115, 132], [115, 188]], drawn: { x: 106, y: 164, anchor: "end", lines: ["pause"] } },
+        { from: "Paused", to: "Sharing", label: "Host resumes", points: [[145, 188], [145, 132]], drawn: { x: 154, y: 164, anchor: "start", lines: ["resume"] } },
+        { from: "Host connected", to: "Host away", label: "The host's connection drops", points: [[270, 100], [355, 100]], drawn: { x: 312, y: 75, lines: ["connection", "drops"] } },
+        { from: "Host away", to: "Host connected", label: "The host reconnects with their token", points: [[355, 120], [270, 120]], drawn: { x: 312, y: 139, lines: ["reconnects", "with token"] } },
+        { from: "Host away", to: "Service asleep", label: "The service sleeps or restarts", points: [[485, 100], [615, 100]], drawn: { x: 550, y: 75, lines: ["service sleeps", "or restarts"] } },
+        { from: "Service asleep", to: "Host away", label: "It wakes and restores the session from PostgreSQL", points: [[615, 120], [485, 120]], drawn: { x: 550, y: 139, lines: ["wakes, restores", "from PostgreSQL"] } },
+        { from: "Host away", to: "Ended", label: "The host has been away for 24 hours", points: [[420, 132], [420, 268]], drawn: { x: 431, y: 205, anchor: "start", lines: ["away for 24 hours"] } },
+        { from: "Host connected", to: "Ended", label: "The host ends it", points: [[130, 250], [130, 290], [355, 290]], drawn: { x: 243, y: 281, lines: ["host ends it"] } },
+      ],
+      notes: [
+        "A restart drops every connection, so restored sessions come back as Host away. The 24 hours count from the wake-up, so downtime never expires a session.",
+        "Up to five viewers join with a pairing code that lasts five minutes. They can't edit while the session is paused or the host is away. Ending it deletes the shared content.",
+      ],
+    },
+
     data: {
       summary:
         "A small relational model: Auth.js tables plus per-user preferences, recent and favourite tools, and saved tool data. Everything cascades from the user, so deleting an account removes all of its data in one statement.",
@@ -731,6 +806,20 @@ export const caseStudies: Record<string, CaseStudy> = {
         ],
       },
     ],
+
+    stages: {
+      title: "From key press to feedback",
+      summary:
+        "The word ខ្មែរ (Khmer) takes five key presses but shows as two characters on screen. Input is checked key by key, and feedback is given per visible character.",
+      glyphs: "km",
+      stages: [
+        { name: "Lesson text", detail: "Normalised to NFC, with invisible characters removed. Subscripts that look identical are treated as one.", tiles: [{ text: "ខ្មែរ", sub: "1 word" }] },
+        { name: "Keys to press", detail: "Split into code points. In this word, each one is a single key press.", tiles: [{ text: "ខ", sub: "U+1781" }, { text: "្", sub: "U+17D2" }, { text: "ម", sub: "U+1798" }, { text: "ែ", sub: "U+17C2" }, { text: "រ", sub: "U+179A" }] },
+        { name: "Visible characters", detail: "The same text split into grapheme clusters with Intl.Segmenter, keeping each subscript with its base.", tiles: [{ text: "ខ្មែ", sub: "4 keys" }, { text: "រ", sub: "1 key" }] },
+        { name: "Checking", detail: "The learner has pressed three keys. Each is compared with the key expected at that position.", tiles: [{ text: "ខ", sub: "match", tone: "done" }, { text: "្", sub: "match", tone: "done" }, { text: "ម", sub: "match", tone: "done" }, { text: "ែ", sub: "next", tone: "active" }, { text: "រ", sub: "waiting", tone: "waiting" }] },
+        { name: "Feedback", detail: "The first character stays in progress until all four keys are right. Only complete, correct characters count towards WPM.", tiles: [{ text: "ខ្មែ", sub: "in progress", tone: "active" }, { text: "រ", sub: "waiting", tone: "waiting" }] },
+      ],
+    },
 
     data: {
       summary:

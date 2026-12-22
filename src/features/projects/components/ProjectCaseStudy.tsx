@@ -10,6 +10,8 @@ import { ArchitectureDiagram } from "./case-study/ArchitectureDiagram";
 import { DataModel } from "./case-study/DataModel";
 import { Pipeline } from "./case-study/Pipeline";
 import { SequenceDiagram } from "./case-study/SequenceDiagram";
+import { StageDiagram } from "./case-study/StageDiagram";
+import { StateDiagram } from "./case-study/StateDiagram";
 import { ProjectStatus } from "./ProjectStatus";
 
 /* ---------- shared pieces ---------- */
@@ -31,6 +33,16 @@ const Bullets = ({ items, className }: { items: string[]; className?: string }) 
       <li key={item}>{item}</li>
     ))}
   </ul>
+);
+
+/** A titled diagram with a line of context above it and notes below. */
+const Figure = ({ title, summary, notes, children }: { title: string; summary: string; notes?: string[]; children: ReactNode }) => (
+  <div>
+    <h3 className="font-semibold">{title}</h3>
+    <p className="mb-5 mt-1 max-w-[66ch] text-muted-foreground">{summary}</p>
+    {children}
+    {notes && <Bullets items={notes} className="mt-4 space-y-1 text-sm text-muted-foreground" />}
+  </div>
 );
 
 const Screenshot = ({ shot, preload }: { shot: ProjectScreenshot; preload?: boolean }) => (
@@ -232,15 +244,20 @@ const FullCaseStudy = ({ project, study }: { project: Project; study: CaseStudy 
       <Numbered id="flows">
         <div className="space-y-12">
           {study.flows.map((flow) => (
-            <div key={flow.title}>
-              <h3 className="font-semibold">{flow.title}</h3>
-              <p className="mb-5 mt-1 max-w-[66ch] text-muted-foreground">{flow.summary}</p>
+            <Figure key={flow.title} title={flow.title} summary={flow.summary} notes={flow.notes}>
               <SequenceDiagram flow={flow} />
-              {flow.notes && (
-                <Bullets items={flow.notes} className="mt-4 space-y-1 text-sm text-muted-foreground" />
-              )}
-            </div>
+            </Figure>
           ))}
+          {study.lifecycle && (
+            <Figure title={study.lifecycle.title} summary={study.lifecycle.summary} notes={study.lifecycle.notes}>
+              <StateDiagram machine={study.lifecycle} />
+            </Figure>
+          )}
+          {study.stages && (
+            <Figure title={study.stages.title} summary={study.stages.summary} notes={study.stages.notes}>
+              <StageDiagram flow={study.stages} />
+            </Figure>
+          )}
         </div>
       </Numbered>
 
