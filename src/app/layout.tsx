@@ -58,7 +58,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`scrollbar-hide ${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`}
     >
-      <body>{children}</body>
+      {/* Browser extensions (e.g. WOT, Grammarly) add attributes to <body>
+          before React hydrates. This ignores attribute mismatches on this
+          element only; children are still checked. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }
