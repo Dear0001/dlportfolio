@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { MotionController } from "@/components/motion/MotionController";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
 import "./globals.css";
@@ -53,7 +54,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {/* Browser extensions (e.g. WOT, Grammarly) add attributes to <body>
           before React hydrates. This ignores attribute mismatches on this
           element only; children are still checked. */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <MotionController />
+      </body>
     </html>
   );
 }

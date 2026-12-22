@@ -77,6 +77,10 @@ export default {
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
 			},
+			transitionTimingFunction: {
+				// Fast out, long settle. Same curve as --ease-out-expo in globals.css.
+				'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)'
+			},
 			keyframes: {
 				'accordion-down': {
 					from: {
@@ -93,11 +97,27 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'overlay-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+				'overlay-out': { from: { opacity: '1' }, to: { opacity: '0' } },
+				// Individual translate/scale compose with the transform that centres the
+				// dialog, so the animation cannot knock it off centre.
+				'dialog-in': {
+					from: { opacity: '0', translate: '0 14px', scale: '0.97' },
+					to: { opacity: '1', translate: '0 0', scale: '1' }
+				},
+				'dialog-out': {
+					from: { opacity: '1', translate: '0 0', scale: '1' },
+					to: { opacity: '0', translate: '0 8px', scale: '0.98' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'overlay-in': 'overlay-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both',
+				'overlay-out': 'overlay-out 0.2s ease-in both',
+				'dialog-in': 'dialog-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
+				'dialog-out': 'dialog-out 0.2s ease-in both'
 			}
 		}
 	},

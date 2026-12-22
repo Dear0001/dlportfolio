@@ -107,6 +107,57 @@
   }
 }
 
+/*
+  Motion. One easing curve for everything that arrives: fast out, long settle.
+  Scroll reveals are switched on by MotionController (it adds .reveal-ready),
+  so without JavaScript nothing is ever hidden.
+*/
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-ready
+  :is([data-reveal], [data-reveal-stagger] > :not([data-reveal-stagger])):not(
+    [data-reveal-done]
+  ) {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready
+  :is([data-reveal], [data-reveal-stagger] > :not([data-reveal-stagger]))[data-revealed]:not(
+    [data-reveal-done]
+  ) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero entrance: pure CSS so it plays on first paint, before hydration. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.9s var(--ease-out-expo) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Sections receive focus after an in-page jump; the outline is noise there. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @layer components {
   /* Underlined text link in the ledger colour */
   .text-link {

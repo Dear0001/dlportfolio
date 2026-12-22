@@ -73,7 +73,7 @@ export const FeaturedProjects = () => {
       title="Featured projects"
       intro="Products I build independently, followed by team projects."
     >
-      <div>
+      <div data-reveal-stagger>
         {personal.map((project) => (
           <ProjectRow key={project.slug} project={project} onOpen={() => setSelected(project)} />
         ))}
@@ -82,7 +82,7 @@ export const FeaturedProjects = () => {
       <h3 className="mb-6 mt-14 border-b pb-3 text-sm text-muted-foreground">
         Team projects
       </h3>
-      <div>
+      <div data-reveal-stagger>
         {team.map((project) => (
           <ProjectRow key={project.slug} project={project} onOpen={() => setSelected(project)} />
         ))}

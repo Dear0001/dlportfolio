@@ -1,10 +1,14 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ecosystem } from "@/data/ecosystem";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { projects } from "@/features/projects/data/projects";
+
+/** Staggered entrance delay for the hero's pieces. */
+const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
 const liveProducts = projects.filter(
   (p) => p.status === "Live" && ecosystem.products.includes(p.slug)
@@ -55,20 +59,21 @@ export const HeroSection = () => (
     className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-28 sm:px-8 md:grid-cols-12 md:pb-28 md:pt-40"
   >
     <div className="min-w-0 md:col-span-7">
-      <p className="text-muted-foreground">
+      <p className="animate-rise text-muted-foreground">
         {profile.name}, {profile.roles.join(", ")}
       </p>
       <h1
         id="hero-title"
-        className="mt-4 font-display text-[clamp(2.6rem,6.2vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.015em]"
+        style={rise(70)}
+        className="animate-rise mt-4 font-display text-[clamp(2.6rem,6.2vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.015em]"
       >
         {profile.headline}
       </h1>
-      <p className="mt-6 max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
+      <p style={rise(140)} className="animate-rise mt-6 max-w-[58ch] text-lg leading-relaxed text-muted-foreground">
         {profile.intro}
       </p>
 
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div style={rise(210)} className="animate-rise mt-8 flex flex-wrap gap-3">
         <Button asChild size="lg" className="px-6">
           <a href="#projects">Explore my work</a>
         </Button>
@@ -84,7 +89,7 @@ export const HeroSection = () => (
         </Button>
       </div>
 
-      <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <ul style={rise(280)} className="animate-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <li>
           <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
             <Github className="h-4 w-4" aria-hidden="true" />
@@ -106,7 +111,7 @@ export const HeroSection = () => (
       </ul>
     </div>
 
-    <div className="min-w-0 md:col-span-4 md:col-start-9">
+    <div style={rise(220)} className="animate-rise min-w-0 md:col-span-4 md:col-start-9">
       <AtAGlance />
     </div>
   </section>

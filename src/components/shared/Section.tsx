@@ -15,7 +15,7 @@ export const Section = ({ id, title, intro, children }: SectionProps) => (
     className="scroll-mt-16 border-t"
   >
     <div className="mx-auto grid max-w-6xl gap-8 px-5 py-20 sm:px-8 md:grid-cols-12 md:gap-10 md:py-28">
-      <header className="min-w-0 md:col-span-4">
+      <header data-reveal className="min-w-0 md:col-span-4">
         <div className="md:sticky md:top-28">
           <h2
             id={`${id}-title`}
@@ -28,7 +28,9 @@ export const Section = ({ id, title, intro, children }: SectionProps) => (
           )}
         </div>
       </header>
-      <div className="min-w-0 md:col-span-8">{children}</div>
+      <div data-reveal-stagger className="min-w-0 md:col-span-8">
+        {children}
+      </div>
     </div>
   </section>
 );

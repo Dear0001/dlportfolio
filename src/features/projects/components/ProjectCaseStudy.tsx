@@ -146,7 +146,7 @@ type SectionId = (typeof sections)[number]["id"];
 const Numbered = ({ id, children }: { id: SectionId; children: ReactNode }) => {
   const index = sections.findIndex((s) => s.id === id);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t py-12 first:border-t-0 first:pt-0">
+    <section data-reveal id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t py-12 first:border-t-0 first:pt-0">
       <p className="font-mono text-[12px] text-primary">{String(index + 1).padStart(2, "0")}</p>
       <h2 id={`${id}-title`} className="mt-1 font-display text-[1.75rem] font-semibold leading-tight">
         {sections[index].title}
