@@ -5,6 +5,7 @@ import { Navigation } from "@/components/layout/Navigation";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
 import { ProjectCaseStudy } from "@/features/projects/components/ProjectCaseStudy";
+import { getCaseStudy } from "@/features/projects/data/caseStudies";
 import { getProject, projects } from "@/features/projects/data/projects";
 
 // Only the projects in the data file exist; anything else is a 404.
@@ -21,6 +22,11 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 
   const title = `${project.name} case study | ${profile.name}`;
   const path = `/projects/${project.slug}`;
+  // Share the product's own screenshot when there is one.
+  const hero = getCaseStudy(slug)?.hero;
+  const image = hero
+    ? { url: hero.src, width: hero.width, height: hero.height, alt: hero.alt }
+    : siteConfig.ogImage;
   return {
     title,
     description: project.summary,
@@ -30,13 +36,13 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
       url: path,
       title,
       description: project.summary,
-      images: [siteConfig.ogImage],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: project.summary,
-      images: [siteConfig.ogImage.url],
+      images: [image.url],
     },
   };
 }
@@ -68,6 +74,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       <main id="main">
         <ProjectCaseStudy
           project={project}
+          study={getCaseStudy(project.slug)}
           previous={projects[index - 1]}
           next={projects[index + 1]}
         />
