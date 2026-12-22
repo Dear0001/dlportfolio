@@ -9,6 +9,7 @@ import { hostOf } from "../utils/hostOf";
 import { ArchitectureDiagram } from "./case-study/ArchitectureDiagram";
 import { DataModel } from "./case-study/DataModel";
 import { Pipeline } from "./case-study/Pipeline";
+import { SequenceDiagram } from "./case-study/SequenceDiagram";
 import { ProjectStatus } from "./ProjectStatus";
 
 /* ---------- shared pieces ---------- */
@@ -132,6 +133,7 @@ const sections = [
   { id: "problem", title: "Problem and objectives" },
   { id: "role", title: "My role" },
   { id: "architecture", title: "System architecture" },
+  { id: "flows", title: "Key request flows" },
   { id: "data", title: "Database design" },
   { id: "api", title: "API and key decisions" },
   { id: "challenges", title: "Challenges and solutions" },
@@ -227,9 +229,29 @@ const FullCaseStudy = ({ project, study }: { project: Project; study: CaseStudy 
         )}
       </Numbered>
 
+      <Numbered id="flows">
+        <div className="space-y-12">
+          {study.flows.map((flow) => (
+            <div key={flow.title}>
+              <h3 className="font-semibold">{flow.title}</h3>
+              <p className="mb-5 mt-1 max-w-[66ch] text-muted-foreground">{flow.summary}</p>
+              <SequenceDiagram flow={flow} />
+              {flow.notes && (
+                <Bullets items={flow.notes} className="mt-4 space-y-1 text-sm text-muted-foreground" />
+              )}
+            </div>
+          ))}
+        </div>
+      </Numbered>
+
       <Numbered id="data">
         <p className="mb-6 max-w-[66ch]">{study.data.summary}</p>
-        <DataModel entities={study.data.entities} relations={study.data.relations} />
+        <DataModel
+          entities={study.data.entities}
+          relations={study.data.relations}
+          layout={study.data.layout}
+          title={`${project.name} database schema`}
+        />
         {study.data.notes && (
           <Bullets items={study.data.notes} className="mt-6 list-disc space-y-1 pl-5 text-[15px] text-muted-foreground" />
         )}

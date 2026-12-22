@@ -1,3 +1,4 @@
+import type { ErdEntity, ErdLayout, ErdRelation } from "@/components/erd/types";
 import type { ProjectScreenshot } from "./project.types";
 
 /**
@@ -23,25 +24,8 @@ export type DiagramTier = {
   link?: string;
 };
 
-export type ErdField = {
-  name: string;
-  type?: string;
-  key?: "pk" | "fk" | "pk fk";
-};
-
-export type ErdEntity = {
-  name: string;
-  fields: ErdField[];
-  note?: string;
-};
-
-export type ErdRelation = {
-  from: string;
-  to: string;
-  /** Read as "from <cardinality> to", e.g. "1 to many". */
-  cardinality: "1 to 1" | "1 to many" | "many to many";
-  label?: string;
-};
+/** ERD shapes live with the shared ERD components; re-exported for case study data. */
+export type { ErdEntity, ErdField, ErdLayout, ErdRelation } from "@/components/erd/types";
 
 export type Endpoint = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "WS";
@@ -50,6 +34,26 @@ export type Endpoint = {
 };
 
 export type TitledText = { title: string; text: string };
+
+/** One message in a sequence diagram. `from` and `to` name participants. */
+export type SequenceStep = {
+  from: string;
+  /** The same as `from` for work a participant does on its own. */
+  to: string;
+  label: string;
+  /** A response to an earlier call, drawn dashed. */
+  reply?: boolean;
+};
+
+/** A request or processing flow, drawn as a sequence diagram. */
+export type SequenceFlow = {
+  title: string;
+  summary: string;
+  /** Left to right, in the order they first act. */
+  participants: { name: string; detail?: string }[];
+  steps: SequenceStep[];
+  notes?: string[];
+};
 
 export type CaseStudy = {
   /** 1. Overview: the main screenshot, shown under the header. */
@@ -68,21 +72,26 @@ export type CaseStudy = {
   /** 4. System architecture. */
   architecture: { summary: string; tiers: DiagramTier[]; notes?: string[] };
 
-  /** 5. Database design. */
+  /** 5. Key request and processing flows, as sequence diagrams. */
+  flows: SequenceFlow[];
+
+  /** 6. Database design. */
   data: {
     summary: string;
     entities: ErdEntity[];
     relations: ErdRelation[];
+    /** Where each table sits in the diagram: rows of entity names, "" for an empty cell. */
+    layout: ErdLayout;
     notes?: string[];
   };
 
-  /** 6. API design and implementation decisions. */
+  /** 7. API design and implementation decisions. */
   api: { summary: string; endpoints: Endpoint[]; decisions: TitledText[] };
 
-  /** 7. Technical challenges and how they were solved. */
+  /** 8. Technical challenges and how they were solved. */
   challenges: TitledText[];
 
-  /** 8. Testing, deployment and CI/CD. */
+  /** 9. Testing, deployment and CI/CD. */
   delivery: {
     testing: string[];
     /** Pipeline stages in run order. */
@@ -90,7 +99,7 @@ export type CaseStudy = {
     deployment: string[];
   };
 
-  /** 9. Results, lessons learned and future improvements. */
+  /** 10. Results, lessons learned and future improvements. */
   results: string[];
   lessons: string[];
   next: string[];

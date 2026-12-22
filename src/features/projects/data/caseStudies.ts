@@ -78,6 +78,56 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
     },
 
+    flows: [
+      {
+        title: "Checking an exercise answer",
+        summary:
+          "The answer is graded inside the API. The browser never receives the solution, only whether the answer was right.",
+        participants: [
+          { name: "Browser", detail: "Learner" },
+          { name: "Next.js", detail: "Vercel, server-side proxy" },
+          { name: "Spring Boot API", detail: "Render" },
+          { name: "PostgreSQL" },
+        ],
+        steps: [
+          { from: "Browser", to: "Next.js", label: "Submit answer, with the session cookie" },
+          { from: "Next.js", to: "Spring Boot API", label: "POST /api/v1/exercises/{id}/check with the bearer token" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "Find session by the token's SHA-256 (cached up to 30 s)" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "Load the exercise and its solution" },
+          { from: "Spring Boot API", to: "Spring Boot API", label: "Grade the answer on the server" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "Save submission: CORRECT or INCORRECT" },
+          { from: "Spring Boot API", to: "Next.js", label: "Result only, no solution", reply: true },
+          { from: "Next.js", to: "Browser", label: "Show feedback and progress", reply: true },
+        ],
+      },
+      {
+        title: "Running student code",
+        summary:
+          "Code never runs inside the API. Each run gets its own throwaway container with no network and hard limits.",
+        participants: [
+          { name: "Browser" },
+          { name: "Next.js" },
+          { name: "Spring Boot API" },
+          { name: "Code runner", detail: "Separate service" },
+          { name: "Container", detail: "gVisor, one per run" },
+        ],
+        steps: [
+          { from: "Browser", to: "Next.js", label: "Run code" },
+          { from: "Next.js", to: "Spring Boot API", label: "POST /api/v1/compiler/run with the edge secret and visitor header" },
+          { from: "Spring Boot API", to: "Spring Boot API", label: "Rate-limit per visitor (rightmost forwarded address)" },
+          { from: "Spring Boot API", to: "Code runner", label: "HTTPS with a shared secret" },
+          { from: "Code runner", to: "Container", label: "Start: no network; limits on time, memory, processes, output" },
+          { from: "Container", to: "Code runner", label: "stdout, stderr, exit status", reply: true },
+          { from: "Code runner", to: "Code runner", label: "Remove the container" },
+          { from: "Code runner", to: "Spring Boot API", label: "Run result", reply: true },
+          { from: "Spring Boot API", to: "Browser", label: "Output, through the Next.js proxy", reply: true },
+        ],
+        notes: [
+          "The runner is built and covered by 26 security tests (fork bombs, output floods, network and filesystem access) but not yet deployed.",
+        ],
+      },
+    ],
+
     data: {
       summary:
         "Content is a strict hierarchy (category, course, module, lesson, exercise). Learner state hangs off users with composite keys, so 'one progress row per learner per lesson' is enforced by the database, not by code.",
@@ -97,7 +147,14 @@ export const caseStudies: Record<string, CaseStudy> = {
         { from: "lessons", to: "exercises", cardinality: "1 to many" },
         { from: "users", to: "user_sessions", cardinality: "1 to many" },
         { from: "users", to: "lesson_progress", cardinality: "1 to many", label: "one row per lesson" },
+        { from: "lessons", to: "lesson_progress", cardinality: "1 to many" },
         { from: "exercises", to: "exercise_submissions", cardinality: "1 to many" },
+        { from: "users", to: "exercise_submissions", cardinality: "1 to many" },
+      ],
+      layout: [
+        ["courses", "modules", "lessons"],
+        ["users", "lesson_progress", "exercises"],
+        ["user_sessions", "exercise_submissions", ""],
       ],
       notes: [
         "Sessions store only a SHA-256 of the token, so a database leak cannot be replayed.",
@@ -263,26 +320,68 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
     },
 
+    flows: [
+      {
+        title: "Placing an order and paying with ABA PayWay",
+        summary:
+          "Prices come from the database, not the cart, and a payment counts only after the API asks PayWay directly. The callback is just a prompt to check.",
+        participants: [
+          { name: "Browser", detail: "Buyer" },
+          { name: "Spring Boot API" },
+          { name: "PostgreSQL" },
+          { name: "ABA PayWay", detail: "Hosted checkout" },
+        ],
+        steps: [
+          { from: "Browser", to: "Spring Boot API", label: "POST /api/v1/orders with the cart" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "Reprice; check stock, opening hours, one shop per order" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "Insert order and items, copying names and prices" },
+          { from: "Spring Boot API", to: "Browser", label: "Order created", reply: true },
+          { from: "Browser", to: "Spring Boot API", label: "POST /api/v1/orders/{id}/payway" },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "New payment row with a fresh tran_id" },
+          { from: "Spring Boot API", to: "Browser", label: "Checkout form signed with HMAC-SHA512", reply: true },
+          { from: "Browser", to: "ABA PayWay", label: "Buyer pays on PayWay's page" },
+          { from: "ABA PayWay", to: "Spring Boot API", label: "Callback: a trigger, not proof" },
+          { from: "Spring Boot API", to: "ABA PayWay", label: "Check transaction" },
+          { from: "ABA PayWay", to: "Spring Boot API", label: "APPROVED, amount in KHR", reply: true },
+          { from: "Spring Boot API", to: "PostgreSQL", label: "One transaction: payment and order paid, set paid_at" },
+          { from: "Spring Boot API", to: "Spring Boot API", label: "After commit: email and notify" },
+        ],
+        notes: [
+          "Steps 10–12 also run from the buyer's 'I have paid' button and from a job every minute, so a lost callback never loses a payment. Each is safe to repeat.",
+          "Every call goes through Caddy and the Next.js proxy, left out here for space.",
+        ],
+      },
+    ],
+
     data: {
       summary:
         "Money is stored as whole riel in integer columns, with CHECK constraints that keep totals consistent. Orders copy the dish name, price and delivery fee when they are placed, so later edits never change an old order.",
       entities: [
         { name: "users", fields: [{ name: "id", key: "pk", type: "uuid" }, { name: "email", type: "unique" }, { name: "role" }, { name: "status" }] },
         { name: "shops", fields: [{ name: "id", key: "pk" }, { name: "owner_id", key: "fk", type: "unique" }, { name: "delivery_fee_riel" }, { name: "opens_at / closes_at" }] },
-        { name: "foods", fields: [{ name: "id", key: "pk" }, { name: "shop_id", key: "fk" }, { name: "category_id", key: "fk" }, { name: "price_riel", type: "> 0" }, { name: "image_file_id", key: "fk" }] },
+        { name: "foods", fields: [{ name: "id", key: "pk" }, { name: "shop_id", key: "fk" }, { name: "category_id", key: "fk" }, { name: "price_riel", type: "> 0" }, { name: "image_file_id", key: "fk", nullable: true }] },
         { name: "orders", fields: [{ name: "id", key: "pk" }, { name: "buyer_id", key: "fk" }, { name: "shop_id", key: "fk" }, { name: "status" }, { name: "total_riel", type: "= subtotal + fee" }, { name: "paid_at" }] },
-        { name: "order_items", fields: [{ name: "order_id", key: "pk fk" }, { name: "line", key: "pk" }, { name: "food_id", key: "fk", type: "nullable" }, { name: "name, price", type: "copied" }] },
+        { name: "order_items", fields: [{ name: "order_id", key: "pk fk" }, { name: "line", key: "pk" }, { name: "food_id", key: "fk", type: "nullable", nullable: true }, { name: "name, price", type: "copied" }] },
         { name: "payments", fields: [{ name: "id", key: "pk" }, { name: "order_id", key: "fk" }, { name: "tran_id", type: "unique" }, { name: "amount_riel" }, { name: "status" }] },
         { name: "files", fields: [{ name: "id", key: "pk" }, { name: "owner_id", key: "fk" }, { name: "object_key", type: "unique" }, { name: "backend", type: "S3 · LOCAL" }, { name: "review", type: "PENDING · …" }] },
         { name: "reports", fields: [{ name: "id", key: "pk" }, { name: "reporter_id", key: "fk" }, { name: "target_type, target_id", type: "DISH · SHOP" }, { name: "status", type: "OPEN · ACTIONED · DISMISSED" }] },
       ],
       relations: [
-        { from: "users", to: "shops", cardinality: "1 to 1", label: "owner" },
+        { from: "users", to: "shops", cardinality: "1 to 1", label: "owner", fk: "owner_id" },
         { from: "shops", to: "foods", cardinality: "1 to many" },
-        { from: "users", to: "orders", cardinality: "1 to many", label: "buyer" },
+        { from: "users", to: "orders", cardinality: "1 to many", label: "buyer", fk: "buyer_id" },
         { from: "shops", to: "orders", cardinality: "1 to many", label: "one shop per order" },
         { from: "orders", to: "order_items", cardinality: "1 to many" },
+        { from: "foods", to: "order_items", cardinality: "1 to many", label: "nullable" },
         { from: "orders", to: "payments", cardinality: "1 to many", label: "one per attempt" },
+        { from: "files", to: "foods", cardinality: "1 to many", label: "image", fk: "image_file_id" },
+        { from: "users", to: "files", cardinality: "1 to many", label: "owner", fk: "owner_id" },
+        { from: "users", to: "reports", cardinality: "1 to many", label: "reporter", fk: "reporter_id" },
+      ],
+      layout: [
+        ["reports", "users", "files"],
+        ["orders", "shops", "foods"],
+        ["payments", "order_items", ""],
       ],
       notes: [
         "Partial indexes cover only pending orders and payments, which the expiry jobs scan every minute.",
@@ -437,6 +536,34 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
     },
 
+    flows: [
+      {
+        title: "Sharing a tool with Live Share",
+        summary:
+          "A host shares a tool with a viewer in real time, with no account. Every message is validated before it reaches the session state machine.",
+        participants: [
+          { name: "Host browser" },
+          { name: "Live Share", detail: "Node + ws on Render" },
+          { name: "PostgreSQL", detail: "Checkpoints, optional" },
+          { name: "Viewer browser" },
+        ],
+        steps: [
+          { from: "Host browser", to: "Live Share", label: "Open WSS; origin checked exactly" },
+          { from: "Host browser", to: "Live Share", label: "Start a session for this tool" },
+          { from: "Live Share", to: "Host browser", label: "8-character pairing code and a reconnect token", reply: true },
+          { from: "Live Share", to: "PostgreSQL", label: "Checkpoint the session (token stored as SHA-256)" },
+          { from: "Viewer browser", to: "Live Share", label: "Join with the code (join limits, lockout on bad codes)" },
+          { from: "Live Share", to: "Viewer browser", label: "Current tool state", reply: true },
+          { from: "Host browser", to: "Live Share", label: "Tool update" },
+          { from: "Live Share", to: "Live Share", label: "Validate; rate-limit; refuse credential-like text" },
+          { from: "Live Share", to: "Viewer browser", label: "Broadcast the update" },
+        ],
+        notes: [
+          "If the free host sleeps, sessions are restored from the checkpoint on wake and clients resume with their reconnect token.",
+        ],
+      },
+    ],
+
     data: {
       summary:
         "A small relational model: Auth.js tables plus per-user preferences, recent and favourite tools, and saved tool data. Everything cascades from the user, so deleting an account removes all of its data in one statement.",
@@ -456,6 +583,11 @@ export const caseStudies: Record<string, CaseStudy> = {
         { from: "User", to: "FavoriteTool", cardinality: "1 to many" },
         { from: "User", to: "RecentTool", cardinality: "1 to many" },
         { from: "User", to: "SavedToolData", cardinality: "1 to many" },
+      ],
+      layout: [
+        ["Account", "User", "Session"],
+        ["FavoriteTool", "UserPreferences", "RecentTool"],
+        ["", "SavedToolData", ""],
       ],
       notes: ["All relations use onDelete: Cascade.", "Migrations are committed and applied with prisma migrate deploy."],
     },
@@ -574,11 +706,37 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
     },
 
+    flows: [
+      {
+        title: "Syncing progress across devices",
+        summary:
+          "The UI only ever reads local storage. Sync runs in the background and merges with 'the higher value wins', so it is safe to repeat, in any order, from any device.",
+        participants: [
+          { name: "Browser", detail: "localStorage" },
+          { name: "Next.js", detail: "/api/sync route handler" },
+          { name: "Neon PostgreSQL" },
+        ],
+        steps: [
+          { from: "Browser", to: "Browser", label: "Save the result locally; the UI updates at once" },
+          { from: "Browser", to: "Next.js", label: "POST /api/sync with local progress, in the background" },
+          { from: "Next.js", to: "Neon PostgreSQL", label: "Find the player for this device (linked to the account once signed in)" },
+          { from: "Next.js", to: "Neon PostgreSQL", label: "One-statement merge: scores, stars, WPM and accuracy only go up" },
+          { from: "Next.js", to: "Neon PostgreSQL", label: "Settings JSON: write only if unchanged, else re-read and merge" },
+          { from: "Neon PostgreSQL", to: "Next.js", label: "Merged progress", reply: true },
+          { from: "Next.js", to: "Browser", label: "Merged progress", reply: true },
+          { from: "Browser", to: "Browser", label: "Validate and store; other devices' bests now show here" },
+        ],
+        notes: [
+          "If the call fails or there is no database, nothing is lost: local progress stays and is sent again later.",
+        ],
+      },
+    ],
+
     data: {
       summary:
         "Progress is attached to a player, not a user. A player starts as an anonymous device and gets linked to an account on sign-in, so offline and guest progress is never lost.",
       entities: [
-        { name: "players", fields: [{ name: "id", key: "pk", type: "uuid" }, { name: "device_id", type: "unique" }, { name: "user_id", key: "fk", type: "unique when set" }] },
+        { name: "players", fields: [{ name: "id", key: "pk", type: "uuid" }, { name: "device_id", type: "unique" }, { name: "user_id", key: "fk", type: "unique when set", nullable: true }] },
         { name: "users", fields: [{ name: "id", key: "pk" }, { name: "email", type: "unique" }, { name: "password_hash", type: "scrypt" }, { name: "email_verified_at" }] },
         { name: "sessions", fields: [{ name: "id", key: "pk" }, { name: "user_id", key: "fk" }, { name: "token_hash", type: "unique" }, { name: "expires_at" }] },
         { name: "game_scores", fields: [{ name: "player_id", key: "pk fk" }, { name: "variant", key: "pk" }, { name: "best_score, best_wpm" }] },
@@ -591,6 +749,10 @@ export const caseStudies: Record<string, CaseStudy> = {
         { from: "players", to: "game_scores", cardinality: "1 to many" },
         { from: "players", to: "level_progress", cardinality: "1 to many" },
         { from: "players", to: "practice_bests", cardinality: "1 to many" },
+      ],
+      layout: [
+        ["users", "players", "game_scores"],
+        ["sessions", "practice_bests", "level_progress"],
       ],
       notes: [
         "Schema is plain SQL migrations. The Prisma schema is introspected from the database, never the other way round.",
