@@ -1,46 +1,42 @@
-# Welcome to the project
+# Phea Dalen — Portfolio
 
-## Project info
+Personal portfolio of Phea Dalen, Backend Engineer and Full-Stack Developer.
 
+Built with Next.js (App Router), React, TypeScript, Tailwind CSS and shadcn/ui.
+The whole site is statically rendered.
 
-## How can I edit this code?
+## Project structure
 
-There are several ways of editing your application.
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+src/
+├── app/                 # App Router: layout, page, 404, robots.ts, sitemap.ts, globals.css
+├── components/
+│   ├── ui/              # shadcn/ui primitives (button, dialog, input, label, textarea)
+│   ├── layout/          # Navigation (client), Footer
+│   └── shared/          # Section
+├── features/            # One folder per page section (hero, about, projects, contact, ...)
+│   └── projects/        # components, data/projects.ts, types, utils
+├── data/                # Profile, experience, skills, education, ecosystem, approach, navigation
+├── types/               # Shared TypeScript types
+├── lib/                 # cn() helper
+└── config/site.ts       # Site URL, title, description, OG image
+public/                  # CV, favicon, OG image, images/profile/
 ```
 
-**Edit a file directly in GitHub**
+## Editing content
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+All text lives in `src/data/` and `src/features/projects/data/projects.ts`.
+Components only handle layout. Keep every claim verifiable.
 
-**Use GitHub Codespaces**
+Only `Navigation`, `FeaturedProjects`, `ProjectDetailModal` and `ContactForm`
+are Client Components; everything else renders on the server.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Development
 
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```sh
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm run lint
+npm run build
+```

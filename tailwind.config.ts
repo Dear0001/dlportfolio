@@ -1,11 +1,10 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
+import scrollbarHide from "tailwind-scrollbar-hide";
 
 export default {
 	darkMode: ["class"],
 	content: [
-		"./pages/**/*.{ts,tsx}",
-		"./components/**/*.{ts,tsx}",
-		"./app/**/*.{ts,tsx}",
 		"./src/**/*.{ts,tsx}",
 	],
 	prefix: "",
@@ -26,18 +25,27 @@ export default {
 				foreground: 'hsl(var(--foreground))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
-					foreground: 'hsl(var(--primary-foreground))',
-					glow: 'hsl(var(--primary-glow))'
+					foreground: 'hsl(var(--primary-foreground))'
 				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
-					foreground: 'hsl(var(--secondary-foreground))',
-					glow: 'hsl(var(--secondary-glow))'
+					foreground: 'hsl(var(--secondary-foreground))'
 				},
 				accent: {
 					DEFAULT: 'hsl(var(--accent))',
-					foreground: 'hsl(var(--accent-foreground))',
-					glow: 'hsl(var(--accent-glow))'
+					foreground: 'hsl(var(--accent-foreground))'
+				},
+				panel: {
+					DEFAULT: 'hsl(var(--panel))',
+					foreground: 'hsl(var(--panel-foreground))',
+					muted: 'hsl(var(--panel-muted))',
+					key: 'hsl(var(--panel-key))',
+					string: 'hsl(var(--panel-string))'
+				},
+				status: {
+					live: 'hsl(var(--status-live))',
+					progress: 'hsl(var(--status-progress))',
+					done: 'hsl(var(--status-done))'
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
@@ -66,18 +74,10 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				}
 			},
-			backgroundImage: {
-				'gradient-primary': 'var(--gradient-primary)',
-				'gradient-hero': 'var(--gradient-hero)',
-				'gradient-card': 'var(--gradient-card)'
-			},
-			transitionProperty: {
-				'smooth': 'var(--transition-smooth)',
-				'bounce': 'var(--transition-bounce)'
-			},
 			fontFamily: {
-				'cyber': ['Courier New', 'monospace'],
-				'futura': ['ui-sans-serif', 'system-ui', 'sans-serif']
+				sans: ['var(--font-plex-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['var(--font-plex-condensed)', 'var(--font-plex-sans)', 'ui-sans-serif', 'sans-serif'],
+				mono: ['var(--font-plex-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -109,7 +109,7 @@ export default {
 		}
 	},
 	plugins: [
-		require("tailwindcss-animate"),
-		require("tailwind-scrollbar-hide")
+		tailwindcssAnimate,
+		scrollbarHide
 	],
 } satisfies Config;

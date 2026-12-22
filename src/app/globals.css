@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Ledger design system.
+  paper   #F2F4F1  cool grey-green page
+  ink     #13211C  deep green-black text
+  muted   #52605A  secondary text
+  rule    #D3D9D4  hairlines and borders
+  ledger  #1D5A46  actions and links
+  All colours are HSL channels for Tailwind/shadcn.
+*/
+
+@layer base {
+  :root {
+    --background: 100 12% 95%;
+    --foreground: 159 27% 10%;
+
+    --card: 90 15% 98%;
+    --card-foreground: 159 27% 10%;
+
+    --popover: 90 15% 98%;
+    --popover-foreground: 159 27% 10%;
+
+    --primary: 160 51% 23%;
+    --primary-foreground: 100 12% 96%;
+
+    --secondary: 120 9% 91%;
+    --secondary-foreground: 159 27% 10%;
+
+    --accent: 120 9% 91%;
+    --accent-foreground: 159 27% 10%;
+
+    --muted: 120 9% 91%;
+    --muted-foreground: 154 8% 35%;
+
+    --destructive: 0 65% 42%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 130 7% 84%;
+    --input: 130 7% 78%;
+    --ring: 160 51% 23%;
+
+    --radius: 0.375rem;
+
+    /* Hero API panel */
+    --panel: 159 27% 10%;
+    --panel-foreground: 145 14% 88%;
+    --panel-muted: 153 7% 53%;
+    --panel-key: 155 42% 68%;
+    --panel-string: 45 58% 78%;
+
+    /* Status */
+    --status-live: 156 51% 37%;
+    --status-progress: 36 71% 42%;
+    --status-done: 154 8% 50%;
+
+    --sidebar-background: 90 15% 98%;
+    --sidebar-foreground: 159 27% 10%;
+    --sidebar-primary: 160 51% 23%;
+    --sidebar-primary-foreground: 100 12% 96%;
+    --sidebar-accent: 120 9% 91%;
+    --sidebar-accent-foreground: 159 27% 10%;
+    --sidebar-border: 130 7% 84%;
+    --sidebar-ring: 160 51% 23%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    /* Hide scrollbars everywhere while keeping scrolling functional. */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "kern", "liga";
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Underlined text link in the ledger colour */
+  .text-link {
+    @apply text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary;
+  }
+}
+
+/* Hero API response: lines print in sequence once, on load */
+@keyframes print-line {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.print-line {
+  opacity: 0;
+  animation: print-line 220ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-line {
+    opacity: 1;
+    animation: none;
+  }
+}
