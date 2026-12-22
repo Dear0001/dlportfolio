@@ -31,7 +31,6 @@ export const ArchitectureDiagram = ({ tiers, title }: { tiers: DiagramTier[]; ti
                       {node.detail}
                     </span>
                   )}
-                  {node.optional && <span className="sr-only"> (optional or not deployed)</span>}
                 </li>
               ))}
             </ul>

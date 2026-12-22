@@ -12,7 +12,7 @@ export type DiagramNode = {
   name: string;
   /** Technology or a few words on its job. */
   detail?: string;
-  /** Optional or not yet deployed parts are drawn dashed. */
+  /** Optional or not yet deployed parts are drawn dashed. Say which one in `detail`. */
   optional?: boolean;
 };
 

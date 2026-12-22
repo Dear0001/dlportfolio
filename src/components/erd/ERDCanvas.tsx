@@ -19,6 +19,9 @@ import { formatEnd, keyPath, relationSentence } from "./utils/cardinality";
 import { labelPoint, type Rect } from "./utils/geometry";
 import { routeAll, type Route } from "./utils/routing";
 
+/** Half the distance between two different marks on one key row; each mark is 12px tall. */
+const MARK_OFFSET = 7;
+
 /**
  * Interactive ERD surface. The table cards arrive as server-rendered
  * children laid out on a CSS grid (the "world"); this measures them, routes
@@ -110,13 +113,21 @@ export const ERDCanvas = ({
 
   const routes = useMemo(() => {
     if (!geo) return new Map<string, Route>();
+    // A key referenced by both required and nullable foreign keys has two
+    // different marks at its end. They leave the row on separate lines, since
+    // drawn on the same point they would be unreadable.
+    const minsAt = new Map<string, Set<number>>();
+    for (const r of relations) minsAt.set(r.fromAnchor, (minsAt.get(r.fromAnchor) ?? new Set()).add(r.parentEnd.min));
     const requests = relations.flatMap((r) => {
       const source = geo.rects[r.from];
       const target = geo.rects[r.to];
       const sy = geo.anchors[r.fromAnchor];
       const ty = geo.anchors[r.toAnchor];
       if (!source || !target || sy === undefined || ty === undefined) return [];
-      return [{ id: r.id, bundle: r.fromAnchor, source: { rect: source, y: sy }, target: { rect: target, y: ty } }];
+      const mixed = minsAt.get(r.fromAnchor)!.size > 1;
+      const offset = mixed ? (r.parentEnd.min === 0 ? -MARK_OFFSET : MARK_OFFSET) : 0;
+      const bundle = mixed ? `${r.fromAnchor}:${r.parentEnd.min}` : r.fromAnchor;
+      return [{ id: r.id, bundle, source: { rect: source, y: sy + offset }, target: { rect: target, y: ty } }];
     });
     return new Map(routeAll(Object.values(geo.rects), requests).map((route) => [route.id, route]));
   }, [geo, relations]);
@@ -151,7 +162,8 @@ export const ERDCanvas = ({
       const state = name === selectedEntity ? "selected" : on.has(name) ? "on" : anyFocus ? "dim" : null;
       if (state) card.dataset.erdState = state;
       else delete card.dataset.erdState;
-      card.setAttribute("aria-pressed", String(name === selectedEntity));
+      if (name === selectedEntity) card.setAttribute("aria-current", "true");
+      else card.removeAttribute("aria-current");
     });
   }, [lit, byId, focusEntity, selectedEntity, anyFocus]);
 

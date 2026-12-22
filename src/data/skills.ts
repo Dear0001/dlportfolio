@@ -3,7 +3,7 @@ import type { SkillGroup, SkillItem } from "@/types/common.types";
 // Keep every claim here verifiable: no invented metrics, users or features.
 
 // use: "production" = FTB Bank production systems; "project" = appears in a
-// project on this site. Unset = training, coursework or self-study.
+// project on this site, in its stack or case study. Unset = training, coursework or self-study.
 
 // Ordered by how central each group is to my work, most central first.
 export const skillGroups: SkillGroup[] = [
@@ -42,7 +42,8 @@ export const skillGroups: SkillGroup[] = [
     items: [
       { name: "Docker", use: "production" },
       { name: "Linux" },
-      { name: "CI/CD" },
+      // GitHub Actions workflows in DLNova, DLTools and DLKroya.
+      { name: "CI/CD", use: "project" },
     ],
   },
   {
@@ -58,7 +59,8 @@ export const skillGroups: SkillGroup[] = [
 
 // Shown in one quieter row after the groups above.
 export const secondarySkills: SkillItem[] = [
-  { name: "Spring Data JPA" },
+  // DLNova and DLKroya APIs.
+  { name: "Spring Data JPA", use: "project" },
   { name: "MyBatis", use: "project" },
   { name: "Prisma", use: "project" },
   { name: "Tailwind CSS", use: "project" },
@@ -67,9 +69,10 @@ export const secondarySkills: SkillItem[] = [
   { name: "Shell scripting", use: "project" },
   { name: "MySQL" },
   { name: "MongoDB" },
-  { name: "Node.js" },
+  // DLTools Live Share WebSocket service.
+  { name: "Node.js", use: "project" },
   { name: "JWT" },
-  { name: "GitHub Actions" },
+  { name: "GitHub Actions", use: "project" },
   { name: "AWS EC2 / S3" },
   { name: "Google Cloud" },
 ];

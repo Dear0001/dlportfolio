@@ -1,6 +1,6 @@
 # Phea Dalen — Portfolio
 
-Personal portfolio of Phea Dalen, Full-Stack Developer.
+Personal portfolio of Phea Dalen, Backend Engineer.
 
 Built with Next.js (App Router), React, TypeScript, Tailwind CSS and shadcn/ui.
 The whole site is statically rendered.

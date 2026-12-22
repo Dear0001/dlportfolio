@@ -38,7 +38,7 @@ export const ERDViewer = ({
       </ERDCanvas>
 
       <div>
-        <h4 className="text-sm font-semibold">Relationships</h4>
+        <h3 className="text-sm font-semibold">Relationships</h3>
         <ul className="mt-2 grid gap-x-8 gap-y-1.5 text-[14px] sm:grid-cols-2">
           {resolved.map((r) => (
             <li key={r.id} className="flex flex-wrap items-baseline gap-x-2" title={keyPath(r)}>

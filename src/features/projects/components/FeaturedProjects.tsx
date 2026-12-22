@@ -73,6 +73,8 @@ export const FeaturedProjects = () => {
       title="Featured projects"
       intro="Products I build independently, followed by team projects."
     >
+      <p className="mb-12 max-w-[62ch] text-[17px] leading-[1.7]">{ecosystem.intro}</p>
+
       <div data-reveal-stagger>
         {personal.map((project) => (
           <ProjectRow key={project.slug} project={project} onOpen={() => setSelected(project)} />

@@ -69,7 +69,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           nodes: [
             { name: "PostgreSQL 16", detail: "Flyway-owned schema" },
             { name: "Object storage", detail: "MinIO, database fallback" },
-            { name: "Code runner", detail: "Container per run, no network", optional: true },
+            { name: "Code runner", detail: "Not deployed yet. Container per run, no network", optional: true },
           ],
         },
       ],
@@ -698,11 +698,11 @@ export const caseStudies: Record<string, CaseStudy> = {
 
     architecture: {
       summary:
-        "A Next.js app that works offline first. The UI always reads from validated localStorage. A background sync posts local progress to a route handler, which merges it into Neon PostgreSQL and returns the merged result. Without a database, everything still works on the device.",
+        "A Next.js app that works offline first. The UI always reads from validated localStorage. A background sync posts local progress to a route handler, which merges it into Neon PostgreSQL and returns the merged result. The database is live in production and serves accounts and sync. It is not a hard dependency: practice keeps working on the device if it is unreachable.",
       tiers: [
         { label: "Client", nodes: [{ name: "Browser", detail: "localStorage, the source the UI reads" }], link: "POST /api/sync in the background" },
         { label: "Server", nodes: [{ name: "Next.js route handlers on Vercel", detail: "Sync, auth, arcade, articles" }], link: "Prisma 7 + Neon serverless adapter" },
-        { label: "Data", nodes: [{ name: "Neon PostgreSQL", detail: "Optional", optional: true }] },
+        { label: "Data", nodes: [{ name: "Neon PostgreSQL", detail: "Live: accounts, synced progress, scores" }] },
       ],
     },
 
@@ -808,8 +808,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       ],
       pipeline: [{ stage: "Local checks", steps: ["lint", "i18n check", "test", "build"] }],
       deployment: [
-        "Deployed on Vercel, with Neon serverless PostgreSQL as the optional database.",
-        "Runs with no environment variables: without a database it simply stays offline.",
+        "Deployed on Vercel, with a live Neon serverless PostgreSQL database for accounts and sync.",
+        "The code also runs with no environment variables. In that setup there are no accounts or sync, and progress stays on the device.",
       ],
     },
 
