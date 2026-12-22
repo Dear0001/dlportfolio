@@ -68,8 +68,8 @@ export default {
 				}
 			},
 			fontFamily: {
-				sans: ['var(--font-plex-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-				display: ['var(--font-plex-condensed)', 'var(--font-plex-sans)', 'ui-sans-serif', 'sans-serif'],
+				sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['var(--font-inter)', 'ui-sans-serif', 'sans-serif'],
 				mono: ['var(--font-plex-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
 			},
 			borderRadius: {

@@ -1,20 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
-  display: "swap",
-});
-
-const plexCondensed = IBM_Plex_Sans_Condensed({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-plex-condensed",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -56,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`scrollbar-hide ${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable}`}
+      className={`scrollbar-hide ${inter.variable} ${plexMono.variable}`}
     >
       {/* Browser extensions (e.g. WOT, Grammarly) add attributes to <body>
           before React hydrates. This ignores attribute mismatches on this

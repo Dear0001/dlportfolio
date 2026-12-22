@@ -23,7 +23,7 @@ Date: 2026-12-22
 - **Tailwind CSS stays on v3.** v4 changes configuration and would mean a styling
   rewrite; the theme and CSS variables are untouched.
 - **lucide-react stays on 0.462.** Later versions dropped the GitHub and LinkedIn icons.
-- **Fonts** (IBM Plex Sans, Sans Condensed, Mono) are self-hosted by `next/font`
+- **Fonts** (Inter, IBM Plex Mono) are self-hosted by `next/font`
   and exposed as CSS variables used in `tailwind.config.ts`.
 - **TypeScript `strict: true`** (Vite config had it off); no code changes were needed.
 - **Client Components** only where state or browser APIs are used: Navigation,

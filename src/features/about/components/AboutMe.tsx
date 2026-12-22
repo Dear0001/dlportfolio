@@ -24,7 +24,7 @@ export const AboutMe = () => (
 
       <div className="lg:col-span-3">
         <Image
-          src="/images/profile/phea-dalen.jpg"
+          src="/images/profile/phea-dalen.webp"
           alt={`Portrait of ${profile.name}`}
           width={720}
           height={900}
