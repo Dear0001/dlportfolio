@@ -2,18 +2,19 @@ import type { SkillGroup } from "@/types/common.types";
 
 // Keep every claim here verifiable: no invented metrics, users or features.
 
-// production: used in production banking systems at FTB Bank.
+// use: "production" = FTB Bank production systems; "project" = appears in a
+// project on this site. Unset = training, coursework or self-study.
 export const skillGroups: SkillGroup[] = [
   {
     title: "Backend development",
     items: [
-      { name: "Java", production: true },
-      { name: "Spring Boot", production: true },
+      { name: "Java", use: "production" },
+      { name: "Spring Boot", use: "production" },
       { name: "Spring Security" },
       { name: "Spring Data JPA" },
-      { name: "MyBatis" },
-      { name: "RESTful APIs", production: true },
-      { name: "Golang" },
+      { name: "MyBatis", use: "project" },
+      { name: "RESTful APIs", use: "production" },
+      { name: "Golang", use: "project" },
       { name: "Node.js" },
       { name: "Python / FastAPI" },
     ],
@@ -21,11 +22,11 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Frontend development",
     items: [
-      { name: "Next.js" },
-      { name: "React" },
-      { name: "TypeScript" },
+      { name: "Next.js", use: "project" },
+      { name: "React", use: "project" },
+      { name: "TypeScript", use: "project" },
       { name: "JavaScript" },
-      { name: "Tailwind CSS" },
+      { name: "Tailwind CSS", use: "project" },
       { name: "Redux Toolkit" },
       { name: "HTML5 / CSS3" },
     ],
@@ -33,33 +34,33 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Databases",
     items: [
-      { name: "PostgreSQL", production: true },
-      { name: "Oracle Database", production: true },
+      { name: "PostgreSQL", use: "production" },
+      { name: "Oracle Database", use: "production" },
       { name: "MySQL" },
       { name: "MongoDB" },
-      { name: "CouchDB" },
+      { name: "CouchDB", use: "project" },
     ],
   },
   {
     title: "Blockchain",
     items: [
-      { name: "Hyperledger Fabric" },
-      { name: "Golang chaincode" },
-      { name: "Smart contracts" },
-      { name: "Permissioned networks" },
+      { name: "Hyperledger Fabric", use: "project" },
+      { name: "Golang chaincode", use: "project" },
+      { name: "Smart contracts", use: "project" },
+      { name: "Permissioned networks", use: "project" },
     ],
   },
   {
     title: "DevOps and infrastructure",
     items: [
       { name: "Docker" },
-      { name: "Docker Compose" },
+      { name: "Docker Compose", use: "project" },
       { name: "Linux" },
-      { name: "Shell scripting" },
+      { name: "Shell scripting", use: "project" },
       { name: "Git / GitHub" },
       { name: "GitHub Actions" },
       { name: "CI/CD" },
-      { name: "MinIO" },
+      { name: "MinIO", use: "project" },
       { name: "AWS EC2 / S3" },
       { name: "Google Cloud" },
     ],
@@ -67,15 +68,15 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Engineering practice",
     items: [
-      { name: "REST API design" },
-      { name: "System integration", production: true },
-      { name: "Database design" },
-      { name: "Authentication and authorization" },
+      { name: "REST API design", use: "project" },
+      { name: "System integration", use: "production" },
+      { name: "Database design", use: "project" },
+      { name: "Authentication and authorization", use: "project" },
       { name: "JWT" },
       { name: "Application security" },
       { name: "Software development lifecycle" },
-      { name: "System troubleshooting", production: true },
-      { name: "Technical documentation", production: true },
+      { name: "System troubleshooting", use: "production" },
+      { name: "Technical documentation", use: "production" },
     ],
   },
 ];

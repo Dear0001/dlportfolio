@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CurrentPath } from "./CurrentPath";
+import { CurrentPath } from "@/components/layout/CurrentPath";
 
 export default function NotFound() {
   return (

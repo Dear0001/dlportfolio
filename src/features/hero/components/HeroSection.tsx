@@ -1,91 +1,52 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
 import { Download, Github, Linkedin, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ecosystem } from "@/data/ecosystem";
+import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
+import { projects } from "@/features/projects/data/projects";
 
-// The response body is real profile data, shown the way a backend engineer
-// would read it.
-const responseBody = {
-  name: profile.name,
-  role: "Backend Engineer",
-  company: "FTB Bank",
-  team: "Digital Engineering Development",
-  stack: ["Java", "Spring Boot", "PostgreSQL", "Oracle"],
-  alsoBuilds: ["Next.js", "TypeScript", "Hyperledger Fabric"],
-  liveProducts: ["DL Typing", "DLNova", "DLTools"],
-};
+const liveProducts = projects.filter(
+  (p) => p.status === "Live" && ecosystem.products.includes(p.slug)
+);
 
-// Colour JSON keys and strings without pulling in a highlighter.
-const JsonLine = ({ line }: { line: string }) => {
-  const parts = line.split(/("(?:[^"\\]|\\.)*")(\s*:)?/g);
-  const out: ReactNode[] = [];
-  for (let i = 0; i < parts.length; i += 3) {
-    const plain = parts[i];
-    const quoted = parts[i + 1];
-    const colon = parts[i + 2];
-    if (plain) out.push(<span key={`p${i}`} className="text-panel-muted">{plain}</span>);
-    if (quoted) {
-      out.push(
-        <span key={`q${i}`} className={colon ? "text-panel-key" : "text-panel-string"}>
-          {quoted}
-        </span>
-      );
-    }
-    if (colon) out.push(<span key={`c${i}`} className="text-panel-muted">{colon}</span>);
-  }
-  return <>{out}</>;
-};
-
-const ApiPanel = () => {
-  // Keep arrays of plain values on one line, like a compact API client.
-  const lines = JSON.stringify(responseBody, null, 2)
-    .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, items: string) =>
-      `[${items.split(/,\s+/).join(", ")}]`
-    )
-    .split("\n");
-
-  return (
-    <figure className="overflow-hidden rounded-lg bg-panel text-panel-foreground shadow-[0_24px_48px_-24px_hsl(var(--panel)/0.55)]">
-      <figcaption className="sr-only">
-        Profile summary shown as an API response: {profile.name}, Backend
-        Engineer at FTB Bank, working with Java, Spring Boot, PostgreSQL and
-        Oracle.
-      </figcaption>
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 font-mono text-[13px]">
-        <span>
-          <span className="text-panel-key">GET</span>{" "}
-          <span>/engineers/phea-dalen</span>
-        </span>
-        <span className="text-panel-muted">
-          <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-status-live align-middle" />
-          200 OK
-        </span>
+// Plain facts, not a simulated API response: everything here is on the page
+// elsewhere and links to the evidence.
+const AtAGlance = () => (
+  <aside aria-label="At a glance" className="border-l-2 border-foreground pl-6">
+    <dl className="space-y-6 text-[15px]">
+      <div>
+        <dt className="text-sm text-muted-foreground">Now</dt>
+        <dd className="mt-1">
+          {experience.title}, {experience.company}
+          <span className="block text-muted-foreground">{experience.period}</span>
+        </dd>
       </div>
-      <pre
-        aria-hidden="true"
-        className="whitespace-pre-wrap break-words px-4 py-4 font-mono text-[12.5px] leading-6 sm:text-[13px]"
-      >
-        {lines.map((line, i) => {
-          // Wrapped lines hang under the value, not at the left edge.
-          const indent = line.length - line.trimStart().length;
-          return (
-            <div
-              key={i}
-              className="print-line"
-              style={{
-                animationDelay: `${300 + i * 45}ms`,
-                paddingLeft: `${indent + 2}ch`,
-                textIndent: "-2ch",
-              }}
-            >
-              <JsonLine line={line.trimStart()} />
-            </div>
-          );
-        })}
-      </pre>
-    </figure>
-  );
-};
+      <div>
+        <dt className="text-sm text-muted-foreground">Production stack</dt>
+        <dd className="mt-1">Java, Spring Boot, PostgreSQL, Oracle</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-foreground">Live products I built alone</dt>
+        <dd className="mt-1">
+          <ul className="space-y-1">
+            {liveProducts.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/projects/${p.slug}`} className="text-link">
+                  {p.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-sm text-muted-foreground">Based in</dt>
+        <dd className="mt-1">Phnom Penh, Cambodia</dd>
+      </div>
+    </dl>
+  </aside>
+);
 
 export const HeroSection = () => (
   <section
@@ -145,8 +106,8 @@ export const HeroSection = () => (
       </ul>
     </div>
 
-    <div className="min-w-0 md:col-span-5">
-      <ApiPanel />
+    <div className="min-w-0 md:col-span-4 md:col-start-9">
+      <AtAGlance />
     </div>
   </section>
 );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { ecosystem } from "@/data/ecosystem";
 import { projects } from "../data/projects";
@@ -13,7 +14,11 @@ import { ProjectStatus } from "./ProjectStatus";
 const ProjectRow = ({ project, onOpen }: { project: Project; onOpen: () => void }) => (
   <article className="grid gap-4 border-t py-8 first:border-t-0 first:pt-0 sm:grid-cols-8 sm:gap-6">
     <header className="sm:col-span-3">
-      <h3 className="font-display text-2xl font-semibold">{project.name}</h3>
+      <h3 className="font-display text-2xl font-semibold">
+        <Link href={`/projects/${project.slug}`} className="hover:text-primary">
+          {project.name}
+        </Link>
+      </h3>
       <div className="mt-2 flex flex-col gap-1">
         <ProjectStatus status={project.status} />
         <span className="text-sm text-muted-foreground">{project.context}</span>
@@ -26,13 +31,18 @@ const ProjectRow = ({ project, onOpen }: { project: Project; onOpen: () => void 
         {project.stack.join(", ")}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+        <Link href={`/projects/${project.slug}`} className="text-link">
+          Read case study
+          <span className="sr-only">: {project.name}</span>
+        </Link>
         <button
           type="button"
           onClick={onOpen}
-          className="text-link"
+          className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
           aria-haspopup="dialog"
         >
-          Read case study
+          Quick preview
+          <span className="sr-only">: {project.name}</span>
         </button>
         {project.url && (
           <a

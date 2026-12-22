@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ecosystem } from "@/data/ecosystem";
 import { projects } from "@/features/projects/data/projects";
 import { Section } from "@/components/shared/Section";
@@ -27,12 +28,13 @@ export const Ecosystem = () => {
             {products.map((product) => (
               <tr key={product.slug} className="border-b align-top">
                 <th scope="row" className="py-3 pr-4 font-semibold">
-                  {product.url ? (
-                    <a href={product.url} target="_blank" rel="noopener noreferrer" className="text-link" title={hostOf(product.url)}>
-                      {product.name}
-                    </a>
-                  ) : (
-                    product.name
+                  <Link href={`/projects/${product.slug}`} className="text-link">
+                    {product.name}
+                  </Link>
+                  {product.url && (
+                    <span className="mt-1 block font-mono text-xs font-normal text-muted-foreground">
+                      {hostOf(product.url)}
+                    </span>
                   )}
                 </th>
                 <td className="py-3 pr-4 text-muted-foreground">{product.summary}</td>

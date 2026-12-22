@@ -187,3 +187,5 @@ export const projects: Project[] = [
     stack: ["Python (Flask)", "Java (Android, XML)", "SQLite"],
   },
 ];
+
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

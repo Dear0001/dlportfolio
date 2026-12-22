@@ -1,10 +1,20 @@
 import { skillGroups } from "@/data/skills";
 import { Section } from "@/components/shared/Section";
+import type { SkillUse } from "@/types/common.types";
+import { cn } from "@/lib/utils";
 
-const ProductionMark = () => (
+const useLabel: Record<SkillUse, string> = {
+  production: "Used in production banking systems at FTB Bank",
+  project: "Used in a project shown on this site",
+};
+
+const UseMark = ({ use }: { use: SkillUse }) => (
   <span
     aria-hidden="true"
-    className="mr-1.5 inline-block h-1.5 w-1.5 -translate-y-[2px] rounded-full bg-primary"
+    className={cn(
+      "mr-1.5 inline-block h-2 w-2 -translate-y-[1px] rounded-full",
+      use === "production" ? "bg-primary" : "border-[1.5px] border-primary"
+    )}
   />
 );
 
@@ -12,12 +22,20 @@ export const TechnicalSkills = () => (
   <Section
     id="skills"
     title="Technical skills"
-    intro="Grouped by where they sit in a system."
+    intro="Grouped by where they sit in a system, and marked by where I've used them."
   >
-    <p className="mb-8 text-sm text-muted-foreground">
-      <ProductionMark />
-      Used in production banking systems at FTB Bank
-    </p>
+    <ul className="mb-8 space-y-1.5 text-sm text-muted-foreground">
+      {(Object.keys(useLabel) as SkillUse[]).map((use) => (
+        <li key={use}>
+          <UseMark use={use} />
+          {useLabel[use]}
+        </li>
+      ))}
+      <li>
+        <span aria-hidden="true" className="mr-1.5 inline-block w-2" />
+        Unmarked: training, coursework or self-study
+      </li>
+    </ul>
 
     <dl className="divide-y border-y">
       {skillGroups.map((group) => (
@@ -26,11 +44,13 @@ export const TechnicalSkills = () => (
           <dd className="sm:col-span-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">
               {group.items.map((item) => (
-                <li key={item.name}>
-                  {item.production && <ProductionMark />}
+                <li key={item.name} className={cn(!item.use && "text-muted-foreground")}>
+                  {item.use && <UseMark use={item.use} />}
                   {item.name}
-                  {item.production && (
-                    <span className="sr-only"> (used in production)</span>
+                  {item.use && (
+                    <span className="sr-only">
+                      {item.use === "production" ? " (used in production)" : " (used in projects)"}
+                    </span>
                   )}
                 </li>
               ))}

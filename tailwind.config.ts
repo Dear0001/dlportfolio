@@ -35,13 +35,6 @@ export default {
 					DEFAULT: 'hsl(var(--accent))',
 					foreground: 'hsl(var(--accent-foreground))'
 				},
-				panel: {
-					DEFAULT: 'hsl(var(--panel))',
-					foreground: 'hsl(var(--panel-foreground))',
-					muted: 'hsl(var(--panel-muted))',
-					key: 'hsl(var(--panel-key))',
-					string: 'hsl(var(--panel-string))'
-				},
 				status: {
 					live: 'hsl(var(--status-live))',
 					progress: 'hsl(var(--status-progress))',

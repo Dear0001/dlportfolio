@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -82,14 +83,23 @@ export const ProjectDetailModal = ({ project, onClose }: ProjectDetailModalProps
             <p className="text-sm text-muted-foreground">{project.note}</p>
           )}
 
-          {project.url && (
+          <div className="flex flex-wrap gap-3">
             <Button asChild>
-              <a href={project.url} target="_blank" rel="noopener noreferrer">
-                Visit {hostOf(project.url)}
-                <ExternalLink aria-hidden="true" />
-              </a>
+              <Link href={`/projects/${project.slug}`}>
+                Read full case study
+                <ArrowRight aria-hidden="true" />
+              </Link>
             </Button>
-          )}
+            {project.url && (
+              <Button asChild variant="outline" className="bg-transparent">
+                <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  Visit {hostOf(project.url)}
+                  <ExternalLink aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </Button>
+            )}
+          </div>
         </div>
       </DialogContent>
     )}

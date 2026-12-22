@@ -15,10 +15,17 @@ export interface NavItem {
   label: string;
 }
 
+/**
+ * Where a skill has been used, strongest first:
+ * - production: in production banking systems at FTB Bank
+ * - project: in a project shown on this site (see its stack)
+ * Leave it unset for training, coursework or self-study.
+ */
+export type SkillUse = "production" | "project";
+
 export interface SkillItem {
   name: string;
-  /** Used in production banking systems at FTB Bank. */
-  production?: boolean;
+  use?: SkillUse;
 }
 
 export interface SkillGroup {
