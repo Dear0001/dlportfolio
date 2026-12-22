@@ -16,7 +16,7 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: "Backend Engineer",
+  jobTitle: "Full-Stack Developer",
   url: `${siteConfig.url}/`,
   worksFor: { "@type": "Organization", name: "FTB Bank" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Royal University of Phnom Penh" },

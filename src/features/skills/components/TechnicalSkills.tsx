@@ -1,6 +1,6 @@
-import { skillGroups } from "@/data/skills";
+import { secondarySkills, skillGroups } from "@/data/skills";
 import { Section } from "@/components/shared/Section";
-import type { SkillUse } from "@/types/common.types";
+import type { SkillItem, SkillUse } from "@/types/common.types";
 import { cn } from "@/lib/utils";
 
 const useLabel: Record<SkillUse, string> = {
@@ -18,11 +18,27 @@ const UseMark = ({ use }: { use: SkillUse }) => (
   />
 );
 
+const SkillList = ({ items, className }: { items: SkillItem[]; className?: string }) => (
+  <ul className={cn("flex flex-wrap gap-x-5 gap-y-1.5", className)}>
+    {items.map((item) => (
+      <li key={item.name} className={cn(!item.use && "text-muted-foreground")}>
+        {item.use && <UseMark use={item.use} />}
+        {item.name}
+        {item.use && (
+          <span className="sr-only">
+            {item.use === "production" ? " (used in production)" : " (used in projects)"}
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+);
+
 export const TechnicalSkills = () => (
   <Section
     id="skills"
     title="Technical skills"
-    intro="Grouped by where they sit in a system, and marked by where I've used them."
+    intro="Ordered by how central they are to my work, and marked by where I've used them."
   >
     <ul className="mb-8 space-y-1.5 text-sm text-muted-foreground">
       {(Object.keys(useLabel) as SkillUse[]).map((use) => (
@@ -42,22 +58,18 @@ export const TechnicalSkills = () => (
         <div key={group.title} className="grid gap-2 py-5 sm:grid-cols-8 sm:gap-6">
           <dt className="font-semibold sm:col-span-3">{group.title}</dt>
           <dd className="sm:col-span-5">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[15px]">
-              {group.items.map((item) => (
-                <li key={item.name} className={cn(!item.use && "text-muted-foreground")}>
-                  {item.use && <UseMark use={item.use} />}
-                  {item.name}
-                  {item.use && (
-                    <span className="sr-only">
-                      {item.use === "production" ? " (used in production)" : " (used in projects)"}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <SkillList items={group.items} className="text-[15px]" />
           </dd>
         </div>
       ))}
+      <div className="grid gap-2 py-5 sm:grid-cols-8 sm:gap-6">
+        <dt className="text-sm font-medium text-muted-foreground sm:col-span-3">
+          Also worked with
+        </dt>
+        <dd className="sm:col-span-5">
+          <SkillList items={secondarySkills} className="text-sm" />
+        </dd>
+      </div>
     </dl>
   </Section>
 );

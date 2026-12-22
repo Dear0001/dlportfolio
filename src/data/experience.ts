@@ -20,7 +20,8 @@ export const experience = {
     {
       title: "Backend and data",
       items: [
-        "Build backend services in Java and Spring Boot",
+        "Build backend services in Java and Spring Boot, secured with Spring Security",
+        "Run services in Docker containers",
         "Develop and maintain PostgreSQL and Oracle databases",
         "Integrate third-party APIs and external service providers",
       ],

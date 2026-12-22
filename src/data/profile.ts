@@ -4,10 +4,10 @@ import type { LabelValue } from "@/types/common.types";
 
 export const profile = {
   name: "Phea Dalen",
-  roles: ["Backend Engineer", "Full-Stack Developer", "Software Engineer"],
+  roles: ["Full-Stack Developer"],
   headline: "Building reliable backend systems and meaningful digital products.",
   intro:
-    "I'm a Backend Engineer and Full-Stack Developer with professional experience in digital banking applications and a passion for building scalable software products. I work across backend engineering, system integration, database architecture, and modern web development.",
+    "I'm a Full-Stack Developer with professional experience in digital banking applications and a passion for building scalable software products. I work across backend engineering, system integration, database architecture, and modern web development.",
   email: "dalensophea34@gmail.com",
   cv: "/Phea-Dalen-CV.pdf",
   links: {
