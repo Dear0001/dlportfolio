@@ -37,7 +37,7 @@ const SkillList = ({ items, className }: { items: SkillItem[]; className?: strin
 export const TechnicalSkills = () => (
   <Section
     id="skills"
-    title="Technical skills"
+    title="Technical expertise"
     intro="Ordered by how central they are to my work, and marked by where I've used them."
   >
     <ul className="mb-8 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-muted-foreground">
@@ -52,21 +52,21 @@ export const TechnicalSkills = () => (
       </li>
     </ul>
 
-    <dl className="divide-y border-y">
+    <dl className="skill-rows divide-y border-y">
       {skillGroups.map((group) => (
-        <div key={group.title} className="grid gap-2 py-5 sm:grid-cols-8 sm:gap-6">
-          <dt className="font-semibold sm:col-span-3">{group.title}</dt>
-          <dd className="sm:col-span-5">
-            <SkillList items={group.items} className="text-[15px]" />
+        <div key={group.title} className="grid gap-3 py-7 md:py-9 lg:grid-cols-12 lg:items-baseline lg:gap-10">
+          <dt className="font-display text-2xl font-semibold leading-tight md:text-4xl lg:col-span-7">{group.title}</dt>
+          <dd className="lg:col-span-5">
+            <SkillList items={group.items} className="text-lg" />
           </dd>
         </div>
       ))}
-      <div className="grid gap-2 py-5 sm:grid-cols-8 sm:gap-6">
-        <dt className="text-sm font-medium text-muted-foreground sm:col-span-3">
+      <div className="grid gap-3 py-7 md:py-9 lg:grid-cols-12 lg:gap-10">
+        <dt className="text-muted-foreground lg:col-span-7">
           Also worked with
         </dt>
-        <dd className="sm:col-span-5">
-          <SkillList items={secondarySkills} className="text-sm" />
+        <dd className="lg:col-span-5">
+          <SkillList items={secondarySkills} className="text-[15px]" />
         </dd>
       </div>
     </dl>

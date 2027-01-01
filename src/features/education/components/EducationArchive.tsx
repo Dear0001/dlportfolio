@@ -24,9 +24,11 @@ export const EducationArchive = () => {
         </div>
         <p className="mt-1">{training.program}</p>
 
-        <p className="mt-8 font-display text-5xl font-semibold leading-none">
-          {formatHours(training.totalHours)}
-          <span className="ml-3 font-sans text-base font-normal text-muted-foreground">
+        <p className="mt-10 flex flex-col gap-3 lg:flex-row lg:items-baseline lg:gap-6">
+          <span className="display text-[clamp(4.5rem,15vw,13rem)] leading-[0.85] tabular-nums">
+            {formatHours(training.totalHours)}
+          </span>
+          <span className="max-w-[16ch] text-lg text-muted-foreground">
             training hours across two programs
           </span>
         </p>

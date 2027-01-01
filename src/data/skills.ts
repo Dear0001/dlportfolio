@@ -8,7 +8,7 @@ import type { SkillGroup, SkillItem } from "@/types/common.types";
 // Ordered by how central each group is to my work, most central first.
 export const skillGroups: SkillGroup[] = [
   {
-    title: "Backend",
+    title: "Backend Engineering",
     items: [
       { name: "Java", use: "professional" },
       { name: "Spring Boot", use: "professional" },
@@ -16,21 +16,21 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Database",
+    title: "Database Engineering",
     items: [
       { name: "PostgreSQL", use: "professional" },
       { name: "Oracle Database", use: "professional" },
     ],
   },
   {
-    title: "API and integration",
+    title: "API and Integration",
     items: [
       { name: "RESTful APIs", use: "professional" },
       { name: "Third-party API integration", use: "professional" },
     ],
   },
   {
-    title: "Frontend",
+    title: "Frontend Development",
     items: [
       { name: "Next.js", use: "project" },
       { name: "React", use: "project" },
@@ -38,7 +38,7 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Infrastructure",
+    title: "Infrastructure and Deployment",
     items: [
       { name: "Docker", use: "professional" },
       { name: "Linux" },
@@ -47,7 +47,7 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Additional",
+    title: "Additional Technologies",
     items: [
       { name: "Golang", use: "project" },
       { name: "Hyperledger Fabric", use: "project" },

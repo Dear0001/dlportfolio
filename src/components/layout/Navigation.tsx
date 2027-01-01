@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { navItems } from "@/data/navigation";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
+import { ScrollProgress } from "./ScrollProgress";
 import {
   SCROLL_END,
   SCROLL_START,
@@ -14,15 +15,23 @@ import {
   type SmoothScrollDetail,
 } from "@/lib/smoothScroll";
 
-export const Navigation = () => {
+/** Stays in the header on small screens, where the other links are in a menu. */
+const pinned = navItems.find((item) => item.id === "contact");
+
+interface NavigationProps {
+  /** The page opens on a dark scene, so the header starts with light text. */
+  startsDark?: boolean;
+}
+
+export const Navigation = ({ startsDark = false }: NavigationProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [dark, setDark] = useState(startsDark);
   const pathname = usePathname();
 
   const listRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
   // While an eased scroll runs, the destination stays highlighted instead of
   // every section the page passes on the way.
   const lockedRef = useRef(false);
@@ -43,6 +52,8 @@ export const Navigation = () => {
     );
     sections.forEach((section) => observer.observe(section));
 
+    const tones = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
+
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -50,11 +61,9 @@ export const Navigation = () => {
       setScrolled(y > 8);
       if (y < 200 && !lockedRef.current) setActive(null);
 
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progressRef.current) {
-        const ratio = max > 0 ? Math.min(1, y / max) : 0;
-        progressRef.current.style.transform = `scaleX(${ratio})`;
-      }
+      // Take on the colours of whatever is passing under the header.
+      const under = tones.findLast((el) => el.getBoundingClientRect().top <= 32);
+      if (under) setDark(under.dataset.tone === "dark");
     };
     const onScroll = () => {
       if (!ticking) {
@@ -126,7 +135,8 @@ export const Navigation = () => {
     <header
       style={{ viewTransitionName: "site-header" }}
       className={cn(
-        "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200",
+        "fixed inset-x-0 top-0 z-40 border-b text-foreground transition-colors duration-300",
+        dark && "dusk",
         scrolled || isOpen
           ? "border-border bg-background/95 backdrop-blur-sm"
           : "border-transparent"
@@ -140,7 +150,7 @@ export const Navigation = () => {
       </a>
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8"
+        className="shell flex h-16 items-center justify-between"
       >
         <Link
           href="/"
@@ -158,7 +168,7 @@ export const Navigation = () => {
           {profile.name}
         </Link>
 
-        <ul ref={listRef} className="relative hidden items-center gap-1 md:flex">
+        <ul ref={listRef} className="relative hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
@@ -169,7 +179,7 @@ export const Navigation = () => {
                   "block rounded px-3 py-2 text-sm transition-colors duration-300",
                   active === item.id
                     ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-foreground/80 hover:text-foreground"
                 )}
               >
                 {item.label}
@@ -183,9 +193,19 @@ export const Navigation = () => {
           />
         </ul>
 
+        <div className="flex items-center gap-2 lg:hidden">
+          {pinned && (
+            <a
+              href={`/#${pinned.id}`}
+              onClick={() => setIsOpen(false)}
+              className="px-3 py-2.5 text-sm font-medium"
+            >
+              {pinned.label}
+            </a>
+          )}
         <button
           type="button"
-          className="-mr-2 rounded p-2 md:hidden"
+          className="-mr-2 rounded p-3"
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
           aria-label={isOpen ? "Close menu" : "Open menu"}
@@ -208,6 +228,7 @@ export const Navigation = () => {
             />
           </span>
         </button>
+        </div>
       </nav>
 
       {/* Always rendered so it can animate both ways; inert while closed. */}
@@ -215,7 +236,7 @@ export const Navigation = () => {
         id="mobile-menu"
         inert={!isOpen}
         className={cn(
-          "grid transition-[grid-template-rows] duration-300 ease-out-expo md:hidden",
+          "grid transition-[grid-template-rows] duration-300 ease-out-expo lg:hidden",
           isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         )}
       >
@@ -247,12 +268,7 @@ export const Navigation = () => {
         </div>
       </div>
 
-      {/* Reading progress along the header's bottom edge. */}
-      <div
-        ref={progressRef}
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-primary/70"
-      />
+      <ScrollProgress />
     </header>
   );
 };

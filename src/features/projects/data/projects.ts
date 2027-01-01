@@ -39,6 +39,13 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
+    secondScreen: {
+      src: "/images/projects/dltyping/games.png",
+      alt: "DL Typing games page featuring a typing space shooter",
+      width: 1440,
+      height: 900,
+    },
+    world: { surface: "256 46% 13%", accent: "256 92% 82%", tone: "dark" },
     stack: ["Next.js", "TypeScript", "React", "PostgreSQL", "Prisma", "Neon", "Vercel"],
   },
   {
@@ -74,6 +81,13 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
+    secondScreen: {
+      src: "/images/projects/dlnova/course.png",
+      alt: "DLNova Java Programming course page with its curriculum",
+      width: 1440,
+      height: 900,
+    },
+    world: { surface: "220 56% 92%", accent: "221 76% 42%", tone: "light" },
     stack: ["Next.js", "TypeScript", "Spring Boot", "Java", "PostgreSQL", "Flyway", "Docker", "Vercel", "Render"],
   },
   {
@@ -111,6 +125,13 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
+    secondScreen: {
+      src: "/images/projects/dltools/json-formatter.png",
+      alt: "DLTools JSON formatter with input on the left and formatted output on the right",
+      width: 1440,
+      height: 900,
+    },
+    world: { surface: "226 72% 9%", accent: "213 96% 76%", tone: "dark" },
     stack: ["Next.js", "TypeScript", "WebSocket", "PostgreSQL", "Prisma", "Neon", "Vercel", "Render"],
   },
   {
@@ -146,6 +167,13 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
+    secondScreen: {
+      src: "/images/projects/dlkroya/seller-dashboard.png",
+      alt: "DLKroya seller dashboard in Khmer with orders and sales figures",
+      width: 1440,
+      height: 900,
+    },
+    world: { surface: "42 52% 87%", accent: "355 72% 34%", tone: "light" },
     stack: ["Next.js", "TypeScript", "Spring Boot", "PostgreSQL", "Redis", "MinIO", "Docker", "Caddy"],
     note: "Built and tested; not deployed yet while payment setup with the bank is finalised.",
   },

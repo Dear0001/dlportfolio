@@ -69,7 +69,11 @@ export default {
 			},
 			fontFamily: {
 				sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-				display: ['var(--font-inter)', 'ui-sans-serif', 'sans-serif'],
+				// Archivo, a little wider than normal. `.display` in globals.css goes wider still.
+				display: [
+					['var(--font-archivo)', 'ui-sans-serif', 'sans-serif'],
+					{ fontVariationSettings: '"wdth" 110' }
+				] as unknown as string[],
 				mono: ['var(--font-plex-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
 			},
 			borderRadius: {

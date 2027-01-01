@@ -29,6 +29,10 @@ export type Project = {
   decisions?: { title: string; text: string }[];
   /** Large homepage screenshot. Without one the project is shown as text. */
   cover?: ProjectScreenshot;
+  /** A second screen that stands behind the cover on the homepage. */
+  secondScreen?: ProjectScreenshot;
+  /** The product's own colours on the homepage, as HSL channels. */
+  world?: { surface: string; accent: string; tone: "light" | "dark" };
   /** The engineering decision worth knowing first. */
   keyDecision?: string;
   screenshots?: ProjectScreenshot[];

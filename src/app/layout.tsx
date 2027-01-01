@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Inter } from "next/font/google";
 import { MotionController } from "@/components/motion/MotionController";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
@@ -8,6 +8,14 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+// Variable width: the large titles are set wide, like the horizon they sit on.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -49,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`scrollbar-hide ${inter.variable} ${plexMono.variable}`}
+      className={`scrollbar-hide ${inter.variable} ${archivo.variable} ${plexMono.variable}`}
     >
       {/* Browser extensions (e.g. WOT, Grammarly) add attributes to <body>
           before React hydrates. This ignores attribute mismatches on this

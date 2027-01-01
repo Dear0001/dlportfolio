@@ -13,7 +13,9 @@
 */
 
 @layer base {
-  :root {
+  /* `.day` restores daylight for a light panel inside a `.dusk` one. */
+  :root,
+  .day {
     --background: 100 12% 95%;
     --foreground: 159 27% 10%;
 
@@ -58,32 +60,25 @@
     --sidebar-border: 130 7% 84%;
     --sidebar-ring: 160 51% 23%;
 
-    /* Horizon scene: morning haze over water */
+    /* Morning haze behind the studio portrait */
     --sky: 200 20% 84%;
     --glow: 38 42% 90%;
-    --ridge: 185 16% 62%;
-    --water: 190 12% 84%;
   }
 
   /* The same palette after sunset. Anything inside picks it up by itself. */
   .dusk {
-    --background: 165 32% 8%;
+    --background: 196 42% 7%;
     --foreground: 100 12% 93%;
-    --card: 163 24% 12%;
+    --card: 194 32% 11%;
     --card-foreground: 100 12% 93%;
     --primary: 150 38% 70%;
     --primary-foreground: 160 40% 8%;
-    --accent: 163 20% 17%;
+    --accent: 192 24% 17%;
     --accent-foreground: 100 12% 93%;
     --muted-foreground: 150 8% 69%;
-    --border: 160 14% 21%;
+    --border: 190 18% 22%;
     --input: 160 10% 42%;
     --ring: 150 38% 70%;
-
-    --sky: 168 32% 9%;
-    --glow: 30 26% 25%;
-    --ridge: 170 30% 11%;
-    --water: 170 26% 13%;
   }
 }
 
@@ -190,18 +185,14 @@
   }
 }
 
-/* Horizon light: one slow settle on arrival, then still. */
-@keyframes light-settle {
+/* The hero name coming up the last of the way out of the sea. */
+@keyframes surface {
   from {
-    transform: translate3d(-7%, 3%, 0);
+    transform: translate3d(0, 22%, 0);
   }
   to {
     transform: none;
   }
-}
-
-.animate-light {
-  animation: light-settle 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
 
 /* Page changes: the old page leaves quickly, the new one fades in (300ms). */
@@ -251,6 +242,50 @@
 }
 
 @layer components {
+  /* Page width for the homepage scenes and the header. */
+  .shell {
+    @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Scene titles: wide, tight and heavy, like land on a horizon. */
+  .display {
+    font-family: var(--font-archivo), ui-sans-serif, sans-serif;
+    font-variation-settings: "wdth" 122;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  /* Line height is trimmed so the baseline lands on the waterline. */
+  .hero-name {
+    font-size: clamp(4rem, 21.5vw, 11rem);
+    line-height: 0.86;
+    margin-bottom: -0.09em;
+    /* Optical alignment: the P and D carry space on their left. */
+    position: relative;
+    left: -0.05em;
+    text-transform: uppercase;
+    animation: surface 900ms var(--ease-out-expo) both;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-name {
+      font-size: min(11.4vw, 27vh, 10.6rem);
+      white-space: nowrap;
+    }
+  }
+
+  /* Pointing at one row of skills quiets the others. */
+  @media (hover: hover) {
+    .skill-rows > div {
+      transition: opacity 250ms ease-out;
+    }
+    .skill-rows:hover > div:not(:hover) {
+      opacity: 0.55;
+    }
+  }
+
   /* Underlined text link in the ledger colour */
   .text-link {
     @apply text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary;

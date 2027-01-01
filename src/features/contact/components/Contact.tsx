@@ -1,24 +1,23 @@
 import { Download, Github, Linkedin } from "lucide-react";
-import { Horizon } from "@/components/shared/Horizon";
 import { profile } from "@/data/profile";
 import { ContactForm } from "./ContactForm";
 
 const linkClass =
-  "inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground";
+  "inline-flex items-center gap-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground";
 
-/** The closing scene: the hero's horizon again, after sunset. */
+/** Every way to get in touch, directly under the closing photograph. */
 export const Contact = () => (
   <section
     id="contact"
     aria-labelledby="contact-title"
-    className="dusk relative isolate scroll-mt-16 bg-background text-foreground"
+    data-tone="dark"
+    className="dusk scroll-mt-16 bg-background text-foreground"
   >
-    <Horizon />
-    <div className="mx-auto grid max-w-6xl gap-14 px-5 pb-32 pt-24 sm:px-8 md:pb-40 md:pt-32 lg:grid-cols-12 lg:gap-10">
+    <div className="shell grid gap-14 py-20 md:py-28 lg:grid-cols-12 lg:gap-10">
       <div data-reveal className="min-w-0 lg:col-span-7">
         <h2
           id="contact-title"
-          className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.02em] md:text-6xl"
+          className="display text-4xl md:text-6xl"
         >
           Let&apos;s build something reliable.
         </h2>

@@ -21,7 +21,7 @@ export const profile: Profile = {
   name: "Phea Dalen",
   role: "Backend Engineer",
   headline:
-    "Building reliable backend systems, payment integrations, and meaningful digital products.",
+    "Building reliable backend systems and meaningful digital products.",
   email: "dalensophea34@gmail.com",
   links: {
     github: "https://github.com/Dear0001",
@@ -29,12 +29,24 @@ export const profile: Profile = {
   },
 };
 
-export const about: string[] = [
-  "I'm a Backend Developer focused on building reliable, secure, and maintainable backend systems. My professional experience includes developing and maintaining digital financial services, designing RESTful APIs, integrating payment systems and third-party providers, and working with relational databases.",
-  "My primary technologies include Java, Spring Boot, PostgreSQL, and Oracle Database. I also have experience supporting applications across development, testing, user acceptance testing, and production environments.",
-  "Beyond my professional work, I independently design, develop, and maintain a collection of digital products under the DL Projects ecosystem. These projects allow me to explore full-stack development, system architecture, database design, deployment, and product engineering.",
-  "I believe good software engineering is not just about writing code. It's about building systems that are reliable, understandable, maintainable, and useful to real people.",
-];
+export const about = {
+  belief:
+    "I believe good software engineering is not just about writing code. It's about building systems that are reliable, understandable, maintainable, and useful to real people.",
+  parts: [
+    {
+      title: "Backend engineering",
+      text: "I'm a Backend Developer focused on building reliable, secure, and maintainable backend systems. My professional experience includes developing and maintaining digital financial services, designing RESTful APIs, integrating payment systems and third-party providers, and working with relational databases.",
+    },
+    {
+      title: "Primary technologies",
+      text: "My primary technologies include Java, Spring Boot, PostgreSQL, and Oracle Database. I also have experience supporting applications across development, testing, user acceptance testing, and production environments.",
+    },
+    {
+      title: "My own products",
+      text: "Beyond my professional work, I independently design, develop, and maintain a collection of digital products under the DL Projects ecosystem. These projects allow me to explore full-stack development, system architecture, database design, deployment, and product engineering.",
+    },
+  ],
+};
 
 export const quickFacts: LabelValue[] = [
   { label: "Education", value: "IT Engineering, Royal University of Phnom Penh" },
