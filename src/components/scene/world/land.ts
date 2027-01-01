@@ -47,6 +47,22 @@ const islands = [
   { x: 770, z: -2160, width: 680, height: 90, seed: 47 },
 ];
 
+// Limestone mountains across the bay, framed by the entrance hall.
+const mountains = [
+  { x: -172, z: -700, radius: 44, height: 112, seed: 101 },
+  { x: -226, z: -740, radius: 50, height: 158, seed: 113 },
+  { x: -112, z: -760, radius: 34, height: 66, seed: 127 },
+  { x: -290, z: -980, radius: 62, height: 190, seed: 109 },
+  { x: -120, z: -1240, radius: 62, height: 128, seed: 139 },
+  { x: 142, z: -780, radius: 36, height: 84, seed: 131 },
+  { x: 190, z: -800, radius: 46, height: 138, seed: 149 },
+  { x: 250, z: -760, radius: 48, height: 104, seed: 157 },
+  { x: 120, z: -1180, radius: 60, height: 150, seed: 151 },
+  { x: 330, z: -1000, radius: 64, height: 180, seed: 163 },
+  { x: -400, z: -860, radius: 66, height: 150, seed: 173 },
+  { x: 30, z: -1500, radius: 70, height: 96, seed: 181 },
+];
+
 function islandGeometry(width: number, height: number, seed: number) {
   const geometry = new PlaneGeometry(width, width * 0.35, 180, 16);
   geometry.rotateX(-Math.PI / 2);
@@ -81,14 +97,7 @@ const clusters = {
       { x: 18, z: -10, radius: 9, height: 33, seed: 34 },
     ],
   },
-  // These two hide behind strokes of the letters until the camera is through.
-  farPort: {
-    z: -420,
-    pillars: [
-      { x: 0, z: 0, radius: 8, height: 25, seed: 55 },
-      { x: 8, z: -8, radius: 4, height: 13, seed: 60 },
-    ],
-  },
+  // Hidden behind a stroke of the letters until the camera is through.
   farStarboard: { z: -460, pillars: [{ x: 0, z: 0, radius: 6, height: 24, seed: 89 }] },
 };
 type Cluster = keyof typeof clusters;
@@ -96,7 +105,8 @@ type Cluster = keyof typeof clusters;
 /** The lighthouse stands on the first stack to starboard, at this height. */
 const TOWER_BASE = 20.5;
 
-function pillarGeometry(radius: number, height: number, seed: number) {
+/** `peak` is how soon the sides close in: high for blunt stacks, low for hills. */
+export function pillarGeometry(radius: number, height: number, seed: number, peak = 9) {
   const geometry: BufferGeometry = new CylinderGeometry(1, 1, 1, 72, 44, false);
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i++) {
@@ -105,12 +115,12 @@ function pillarGeometry(radius: number, height: number, seed: number) {
     const reach = Math.hypot(x, z);
     // Undercut by the sea at the foot, rounded off at the top.
     const undercut = 1 - 0.22 * Math.exp(-(((y - 0.05) / 0.06) ** 2));
-    const profile = (1 - 0.35 * y) * Math.pow(Math.max(0, 1 - Math.pow(y, 9)), 0.35) * undercut;
+    const profile = (1 - 0.35 * y) * Math.pow(Math.max(0, 1 - Math.pow(y, peak)), peak > 5 ? 0.35 : 0.62) * undercut;
     const bulk = 0.55 + 0.9 * fbm(x * 1.5 + seed, y * 1.6, z * 1.5 + seed, 3);
     const ledges = 0.3 * (fbm(x * 2 + seed, y * 9, z * 2) - 0.5);
     const grooves = 0.5 * (fbm(x * 4.5 + seed, y * 1.3, z * 4.5) - 0.5);
     const r = radius * reach * Math.max(0.02, profile) * (bulk + ledges + grooves);
-    const lift = height * y * (0.7 + 0.6 * fbm(x * 2.2 + seed, 0, z * 2.2)) - 1;
+    const lift = height * y * (0.7 + 0.6 * fbm(x * profile * 2.2 + seed, 0, z * profile * 2.2)) - 1;
     position.setXYZ(i, (reach ? x / reach : 0) * r, lift, (reach ? z / reach : 0) * r);
   }
   geometry.computeVertexNormals();
@@ -118,7 +128,7 @@ function pillarGeometry(radius: number, height: number, seed: number) {
 }
 
 /** Far islands, near stacks and the lighthouse. */
-export function createLand(far: Material, rock: Material, built: Material, beacon: Object3D) {
+export function createLand(far: Material, rock: Material, hills: Material, built: Material, beacon: Object3D) {
   const group = new Group();
   const geometries: BufferGeometry[] = [];
   const add = (
@@ -138,7 +148,9 @@ export function createLand(far: Material, rock: Material, built: Material, beaco
 
   islands.forEach((i) => add(islandGeometry(i.width, i.height, i.seed), far, i.x, 0, i.z));
 
-  const stacks = { port: new Group(), starboard: new Group(), farPort: new Group(), farStarboard: new Group() };
+  mountains.forEach((m) => add(pillarGeometry(m.radius, m.height, m.seed, 2.8), hills, m.x, 0, m.z));
+
+  const stacks = { port: new Group(), starboard: new Group(), farStarboard: new Group() };
   for (const name of Object.keys(clusters) as Cluster[]) {
     const { z, pillars } = clusters[name];
     const stack = stacks[name];
@@ -157,14 +169,13 @@ export function createLand(far: Material, rock: Material, built: Material, beaco
   stacks.starboard.add(beacon);
 
   /** Puts each cluster on the line from the opening view past the name. */
-  const arrange = ({ left, right, strokes }: Pick<NameSpan, "left" | "right" | "strokes">) => {
+  const arrange = ({ left, right, stroke }: Pick<NameSpan, "left" | "right" | "stroke">) => {
     const behind = (x: number, name: Cluster) => (x * -clusters[name].z) / NAME_DISTANCE;
     stacks.port.position.x = behind(left, "port") - 15;
     stacks.starboard.position.x = behind(right, "starboard") + 17;
-    stacks.farPort.position.x = behind(strokes[0], "farPort");
-    stacks.farStarboard.position.x = behind(strokes[1], "farStarboard");
+    stacks.farStarboard.position.x = behind(stroke, "farStarboard");
   };
-  arrange({ left: -51, right: 44, strokes: [-32, 17] });
+  arrange({ left: -51, right: 44, stroke: 17 });
 
   return { group, arrange, dispose: () => geometries.forEach((geometry) => geometry.dispose()) };
 }

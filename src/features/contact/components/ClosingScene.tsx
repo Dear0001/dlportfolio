@@ -1,33 +1,22 @@
-import Image from "next/image";
 import { closing } from "@/data/photography";
 
-/**
- * The last picture. Its top edge fades into the sky behind the page, and the
- * message sits in that sky, above the trees, where it stays readable.
- */
+/** The closing words, standing in the sunrise between the columns. */
 export const ClosingScene = () => {
-  const [curiosity, building] = closing.message;
+  const [curiosity, building] = closing;
   return (
-    <section aria-label="Closing thought" className="relative overflow-hidden">
-      <p className="relative z-10 grid gap-4 px-5 pt-10 font-display text-[1.7rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[hsl(192_48%_9%)] sm:px-8 md:text-4xl lg:mx-auto lg:max-w-[90rem] lg:grid-cols-2 lg:gap-[22%] lg:px-12 lg:text-[clamp(2rem,3.1vw,3.1rem)] lg:leading-[1.1]">
-        <span data-reveal className="max-w-[11em]">
+    <section
+      aria-label="Closing thought"
+      data-stop="arrival"
+      className="shell flex min-h-[80svh] justify-center pb-16 pt-[16svh] text-center lg:min-h-[100svh] lg:pt-[20svh]"
+    >
+      <p className="display text-[clamp(1.55rem,7vw,2.5rem)] lg:text-[clamp(1.9rem,3.3vw,3.4rem)] leading-[1.1] lg:leading-[1.08]">
+        <span data-reveal className="mx-auto block max-w-[15em]">
           {curiosity}
         </span>
-        <span data-reveal className="max-w-[12em] lg:mt-[0.5em] lg:justify-self-end">
+        <span data-reveal className="mx-auto mt-[0.45em] block max-w-[17em]">
           {building}
         </span>
       </p>
-      <div className="relative -mt-10 h-[120vw] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_26%)] md:h-[80vw] lg:h-[min(66.6vw,112svh)]">
-        <Image
-          src={closing.photo.src}
-          alt={closing.photo.alt}
-          width={closing.photo.width}
-          height={closing.photo.height}
-          sizes="(min-width: 1024px) 100vw, 180vw"
-          quality={85}
-          className="h-full w-full object-cover object-top"
-        />
-      </div>
     </section>
   );
 };

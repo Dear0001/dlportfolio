@@ -3,6 +3,8 @@ const air = /* glsl */ `
   uniform vec3 uZenith, uHorizon, uCloud, uSun, uSunDir, uLamp;
   uniform float uFalloff, uSharpness, uCloudAmount, uSunAmount, uStars, uTime, uLampPower;
   uniform sampler2D uNoise;
+  uniform vec3 uMouth;
+  uniform float uFog;
 
   float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -32,6 +34,11 @@ const air = /* glsl */ `
     float s = max(dot(d, uSunDir), 0.0);
     c += uSun * uSunAmount * (pow(s, 24.0) * 0.14 + pow(s, 420.0) * 0.34);
     return c;
+  }
+
+  // Mist that thickens with distance until only the horizon's colour is left.
+  vec3 mist(vec3 c, float dist) {
+    return mix(c, uHorizon, 1.0 - exp(-dist * uFog));
   }
 
   // Lantern light, falling off quickly with distance.
@@ -91,6 +98,8 @@ export const skyFragment = /* glsl */ `
       float star = step(0.975, r) * smoothstep(0.16, 0.0, dotSize) * hash(cell + 1.7);
       c += star * uStars * smoothstep(0.08, 0.3, e) * (1.0 - bank);
     }
+    // The same mist thins out overhead.
+    c = mix(c, uHorizon, (1.0 - exp(-900.0 * uFog)) * exp(-e * 1.6 / (1.0 + max(uFog - 0.01, 0.0) * 400.0)));
     gl_FragColor = vec4(grain(c), 1.0);
   }
 `;
@@ -110,6 +119,7 @@ export const seaFragment = /* glsl */ `
   varying vec3 vWorld;
   uniform vec3 uSea;
   uniform float uReflect;
+  uniform vec2 uShelter;
   uniform sampler2D uMirror;
   uniform mat4 uMirrorMatrix;
   ${air}
@@ -134,7 +144,12 @@ export const seaFragment = /* glsl */ `
     float dist = length(toEye);
     vec3 v = toEye / dist;
 
-    vec2 g = slope(vWorld.xz) * 0.3 / (1.0 + dist * 0.012);
+    // Indoors the water is nearly still.
+    float outside = 1.0 - smoothstep(uMouth.z - 8.0, uMouth.z + 30.0, vWorld.z);
+    if (uShelter.x < 0.0) {
+      outside *= 1.0 - 0.75 * (1.0 - smoothstep(uShelter.x - 15.0, uShelter.x + 15.0, vWorld.z)) * smoothstep(uShelter.y - 15.0, uShelter.y + 15.0, vWorld.z);
+    }
+    vec2 g = slope(vWorld.xz) * mix(0.1, 0.3, outside) / (1.0 + dist * 0.012);
     vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
     vec3 r = reflect(-v, n);
     r.y = abs(r.y);
@@ -159,7 +174,7 @@ export const seaFragment = /* glsl */ `
     // Air between here and there, kept just darker than the sky so the line reads.
     float haze = 1.0 - exp(-dist / 1500.0);
     c = mix(c, mix(uHorizon, uSea, 0.24), haze);
-    gl_FragColor = vec4(grain(c), 1.0);
+    gl_FragColor = vec4(grain(mist(c, dist)), 1.0);
   }
 `;
 
@@ -175,9 +190,9 @@ export const landFragment = /* glsl */ `
     vec3 c = uLand * (0.82 + 0.3 * light);
     // Further islands take on more of the sky; mist sits at the waterline.
     float far = 1.0 - exp(-distance(cameraPosition, vWorld) / 1900.0);
-    float mist = exp(-max(vWorld.y, 0.0) / 9.0) * 0.3;
-    c = mix(c, uHorizon, clamp(far + mist, 0.0, 0.88));
-    gl_FragColor = vec4(grain(c), 1.0);
+    float low = exp(-max(vWorld.y, 0.0) / 9.0) * 0.3;
+    c = mix(c, uHorizon, clamp(far + low, 0.0, 0.88));
+    gl_FragColor = vec4(grain(mist(c, distance(cameraPosition, vWorld))), 1.0);
   }
 `;
 
@@ -186,7 +201,7 @@ export const solidFragment = /* glsl */ `
   varying vec3 vWorld;
   varying vec3 vNormalW;
   uniform vec3 uLand;
-  uniform float uTint, uRough, uSheen, uGrowth;
+  uniform float uTint, uRough, uSheen, uGrowth, uPale;
   ${air}
   void main() {
     if (vWorld.y < 0.0) discard;
@@ -197,13 +212,17 @@ export const solidFragment = /* glsl */ `
 
     vec2 face = abs(n.x) > abs(n.z) ? vWorld.zy : vWorld.xy;
     // Detail finer than a pixel would only sparkle.
-    float grit = (fbm(face * vec2(0.7, 0.34), 4) - 0.47) / (1.0 + dist * 0.004);
+    // On a mountain the same detail has to be larger.
+    float size = 1.0 + max(uGrowth - 1.0, 0.0) * 18.0;
+    float grit = (fbm(face * vec2(0.7, 0.34) / size, 5) - 0.47) / (1.0 + dist * 0.004 / size);
     n = normalize(n + vec3(grit, grit * 0.6, -grit) * uRough);
 
-    vec3 base = uLand * uTint * (1.0 + grit * (0.5 + uRough));
+    // Cut stone keeps its own pale colour whatever the land around it.
+    vec3 land = mix(uLand, dot(uLand, vec3(0.34)) * vec3(1.12, 1.05, 0.94), uPale);
+    vec3 base = land * uTint * (1.0 + grit * (0.5 + uRough));
     // Scrub holds on wherever the rock is flat enough.
-    float scrub = uGrowth * smoothstep(0.25, 0.6, n.y + grit * 1.5) * smoothstep(4.0, 9.0, vWorld.y);
-    base = mix(base, uLand * vec3(0.42, 0.52, 0.4), scrub);
+    float scrub = min(uGrowth, 1.0) * smoothstep(0.25, 0.6, n.y + grit * 1.5 + (uGrowth - 1.0) * 0.55) * smoothstep(4.0, 9.0, vWorld.y);
+    base = mix(base, uLand * vec3(0.5, 0.66, 0.42), scrub);
     float key = max(dot(n, normalize(uSunDir + vec3(0.0, 0.1, 0.0))), 0.0);
     vec3 c = base * (0.6 + 0.25 * n.y) + base * uZenith * 0.35;
     c += (base + 0.06) * uSun * uSunAmount * key * 2.1;
@@ -219,9 +238,199 @@ export const solidFragment = /* glsl */ `
     c *= mix(0.55, 1.0, smoothstep(0.1, 1.1, vWorld.y + grit));
 
     float far = 1.0 - exp(-max(dist - 60.0, 0.0) / 900.0);
-    float mist = exp(-vWorld.y / 1.6) * 0.3 * smoothstep(15.0, 90.0, dist);
-    c = mix(c, uHorizon, clamp(far + mist, 0.0, 0.9));
+    float low = exp(-vWorld.y / 1.6) * 0.3 * smoothstep(15.0, 90.0, dist);
+    c = mix(c, uHorizon, clamp(far + low, 0.0, 0.9));
+    gl_FragColor = vec4(grain(mist(c, dist)), 1.0);
+  }
+`;
+
+/** The entrance hall: dark stone, lit by its own opening and by lamps at the waterline. */
+export const hallFragment = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormalW;
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    vec3 n = normalize(vNormalW);
+    vec3 toEye = cameraPosition - vWorld;
+    float dist = length(toEye);
+
+    // Large cut blocks with a little grain in them.
+    vec2 face = abs(n.x) > 0.5 ? vWorld.zy : (abs(n.y) > 0.5 ? vWorld.xz : vWorld.xy);
+    float grain1 = fbm(face * vec2(1.3, 2.4), 4) - 0.47;
+    vec2 course = vec2(face.x / 6.0 + step(1.0, mod(face.y / 3.2, 2.0)) * 0.5, face.y / 3.2);
+    vec2 joint = abs(fract(course) - 0.5);
+    float seam = max(smoothstep(0.488, 0.498, joint.x), smoothstep(0.475, 0.495, joint.y)) / (1.0 + dist * 0.01);
+    vec3 stone = vec3(0.2, 0.186, 0.172) * (1.0 + grain1 * 0.55) * (1.0 - seam * 0.5);
+
+    // Daylight coming in, strongest on the edges nearest the sea.
+    vec3 toMouth = uMouth - vWorld;
+    float reach = length(toMouth);
+    float face1 = max(dot(n, toMouth / reach) + 0.12, 0.0);
+    vec3 c = stone * vec3(0.13, 0.16, 0.21);
+    c += stone * uHorizon * face1 * 4.4 / (1.0 + reach * reach / 900.0);
+
+    // Warm wash climbing the frames from the lamps.
+    c += stone * vec3(1.0, 0.58, 0.28) * exp(-vWorld.y / 7.0) * 1.1 * (1.0 - abs(n.y));
+    c += vec3(1.0, 0.6, 0.28) * lamplight(vWorld) * 0.25;
+    c *= mix(0.45, 1.0, smoothstep(0.05, 1.3, vWorld.y + grain1));
+
+    // Lit air between here and the opening.
+    vec3 ray = -toEye / dist;
+    float into = pow(max(dot(ray, normalize(uMouth - cameraPosition)), 0.0), 7.0);
+    float dust = 0.75 + 0.5 * noise(ray.xy * 9.0 + uTime * 0.04);
+    c += uHorizon * into * dust * (1.0 - exp(-dist / 260.0)) * 0.55;
     gl_FragColor = vec4(grain(c), 1.0);
+  }
+`;
+
+/** The engineering chamber: blue-black stone, lit by its own lines and wall lamps. */
+export const chamberFragment = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormalW;
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    vec3 n = normalize(vNormalW);
+    float dist = distance(cameraPosition, vWorld);
+    vec2 face = abs(n.x) > 0.5 ? vWorld.zy : (abs(n.y) > 0.5 ? vWorld.xz : vWorld.xy);
+    float grit = (fbm(face * vec2(0.9, 1.6), 4) - 0.47) / (1.0 + dist * 0.006);
+    vec2 joint = abs(fract(face / vec2(8.75, 5.0)) - 0.5);
+    float seam = max(smoothstep(0.492, 0.498, joint.x), smoothstep(0.486, 0.496, joint.y)) / (1.0 + dist * 0.012);
+    vec3 stone = vec3(0.115, 0.145, 0.18) * (1.0 + grit * 0.6) * (1.0 - seam * 0.45);
+    vec3 blue = vec3(0.45, 0.72, 1.0);
+
+    vec3 c = stone * (0.42 + 0.5 * max(n.y, 0.0) + 0.34 * max(n.z, 0.0));
+    // Wall lamps, one to a bay.
+    float wall = smoothstep(42.0, 45.0, abs(vWorld.x)) * step(vWorld.z, -640.0);
+    float along = abs(fract((vWorld.z + 640.0) / 35.0) - 0.5) * 35.0;
+    c += stone * blue * wall * exp(-along / 5.0) * exp(-abs(vWorld.y - 14.0) / 13.0) * 3.0;
+    // The sides of everything else catch them too, and the lines on the water.
+    c += stone * blue * abs(n.x) * (1.0 - wall) * 1.1 * exp(-vWorld.y / 26.0);
+    c += stone * blue * exp(-vWorld.y / 4.5) * 0.9;
+    c += vec3(1.0, 0.6, 0.28) * lamplight(vWorld) * 0.25;
+    c *= mix(0.5, 1.0, smoothstep(0.05, 1.2, vWorld.y + grit));
+    gl_FragColor = vec4(grain(mist(c, dist)), 1.0);
+  }
+`;
+
+export const galleryVertex = /* glsl */ `
+  attribute vec3 tint;
+  varying vec3 vWorld;
+  varying vec3 vNormalW;
+  varying vec3 vTint;
+  void main() {
+    #ifdef USE_INSTANCING
+      vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
+    #else
+      vec4 w = modelMatrix * vec4(position, 1.0);
+    #endif
+    vWorld = w.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    vTint = tint;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+/** The exhibition hall. Each room has one large light, over its stage, in its own colour. */
+export const galleryFragment = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormalW;
+  varying vec3 vTint;
+  uniform vec3 uRooms[7];
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    float dist = distance(cameraPosition, vWorld);
+    float room = floor((-1270.0 - vWorld.z) / 120.0);
+    float inside = step(0.0, room);
+    room = clamp(room, 0.0, 6.0);
+    vec3 tone = uRooms[int(room)];
+    if (vTint.r > 1.5) {
+      gl_FragColor = vec4(mist(tone * 0.62 + 0.36, dist), 1.0);
+      return;
+    }
+
+    vec3 n = normalize(vNormalW);
+    vec2 face = abs(n.x) > 0.5 ? vWorld.zy : (abs(n.y) > 0.5 ? vWorld.xz : vWorld.xy);
+    float grit = (fbm(face * vec2(0.8, 1.1), 3) - 0.44) / (1.0 + dist * 0.01);
+    vec3 stone = vTint * (1.0 + grit * 0.4);
+
+    float side = mod(room, 2.0) < 0.5 ? 1.0 : -1.0;
+    vec3 lamp = mix(vec3(0.0, 12.0, -1246.0), vec3(side * 14.0, 25.0, -1355.0 - 120.0 * room), inside);
+    tone = mix(vec3(1.0, 0.78, 0.6), tone, inside);
+    vec3 to = lamp - vWorld;
+    float away = dot(to, to);
+    vec3 c = stone * (0.27 + 0.2 * max(n.y, 0.0) + 0.12 * max(n.z, 0.0));
+    c += stone * tone * max(dot(n, to / sqrt(away)) * 0.8 + 0.2, 0.0) * 2.1 / (1.0 + away / 620.0);
+    c += stone * tone * exp(-vWorld.y / 5.0) * 0.4;
+    c += vec3(1.0, 0.6, 0.28) * lamplight(vWorld) * 0.25;
+    c *= mix(0.5, 1.0, smoothstep(0.05, 1.1, vWorld.y + grit));
+    gl_FragColor = vec4(grain(mist(c, dist)), 1.0);
+  }
+`;
+
+/** The terrace: pale stone with the sunrise behind it and the whole sky above. */
+export const terraceFragment = /* glsl */ `
+  varying vec3 vWorld;
+  varying vec3 vNormalW;
+  varying vec3 vTint;
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    vec3 n = normalize(vNormalW);
+    vec3 toEye = cameraPosition - vWorld;
+    float dist = length(toEye);
+    vec2 face = abs(n.x) > 0.5 ? vWorld.zy : (abs(n.y) > 0.5 ? vWorld.xz : vWorld.xy);
+    float grit = (fbm(face * vec2(0.9, 1.5), 4) - 0.47) / (1.0 + dist * 0.01);
+    float drum = smoothstep(0.478, 0.494, abs(fract(vWorld.y / 5.2) - 0.5)) * (1.0 - abs(n.y)) / (1.0 + dist * 0.02);
+    vec3 stone = vTint * (1.0 + grit * 0.3) * (1.0 - drum * 0.3);
+
+    vec3 c = stone * (uHorizon * 0.34 + uZenith * (0.44 + 0.2 * max(n.y, 0.0)));
+    // Light coming in past the edges, and back up off the floor and water.
+    c += stone * uSun * uSunAmount * max(dot(n, normalize(uSunDir + vec3(0.0, 0.12, 0.0))), 0.0) * 0.6;
+    c += stone * uHorizon * abs(n.x) * 0.2;
+    c += stone * uHorizon * exp(-vWorld.y / 6.0) * 0.14;
+    c += vec3(1.0, 0.6, 0.28) * lamplight(vWorld) * 0.15;
+    c *= mix(0.62, 1.0, smoothstep(0.05, 0.9, vWorld.y + grit));
+
+    // The sun bleeds round whatever stands in front of it.
+    float s = max(dot(-toEye / dist, uSunDir), 0.0);
+    c += uSun * uSunAmount * pow(s, 14.0) * 0.16;
+    gl_FragColor = vec4(grain(mist(c, dist * 1.6)), 1.0);
+  }
+`;
+
+/** Nothing but depth, above the water. */
+export const depthFragment = /* glsl */ `
+  varying vec3 vWorld;
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    gl_FragColor = vec4(1.0);
+  }
+`;
+
+/** A line of light. */
+export const lineFragment = /* glsl */ `
+  varying vec3 vWorld;
+  uniform float uPower;
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    vec3 c = vec3(0.5, 0.76, 1.0) * uPower;
+    gl_FragColor = vec4(mist(c, distance(cameraPosition, vWorld)), 1.0);
+  }
+`;
+
+/** Lettering on the chamber's stone. */
+export const labelFragment = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  uniform sampler2D uMap;
+  ${air}
+  void main() {
+    float ink = texture2D(uMap, vUv).a;
+    gl_FragColor = vec4(mist(vec3(0.88, 0.94, 1.0), distance(cameraPosition, vWorld)), ink);
   }
 `;
 
@@ -241,22 +450,57 @@ export const mistFragment = /* glsl */ `
   }
 `;
 
+export const pictureVertex = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  void main() {
+    vUv = uv;
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vWorld = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+/** A picture in its own colours, with only the air of the bay in front of it. */
+export const pictureFragment = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  uniform sampler2D uMap;
+  uniform vec3 uPaper;
+  uniform float uLoaded, uHover, uDaylight;
+  ${air}
+  void main() {
+    if (vWorld.y < 0.0) discard;
+    // Leans in a little when pointed at.
+    vec2 uv = (vUv - 0.5) * (1.0 - 0.035 * uHover) + 0.5;
+    vec3 c = mix(uPaper, texture2D(uMap, uv).rgb, uLoaded) * 0.97;
+    c *= mix(vec3(1.0), uHorizon, uDaylight);
+    gl_FragColor = vec4(mist(c, distance(cameraPosition, vWorld) * 0.5), 1.0);
+  }
+`;
+
 export const glowVertex = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vUv = uv * 2.0 - 1.0;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 p = vec4(position, 1.0);
+    #ifdef USE_INSTANCING
+      p = instanceMatrix * p;
+    #endif
+    gl_Position = projectionMatrix * modelViewMatrix * p;
   }
 `;
 
 /** A lamp seen through damp air: a small hot core in a wide soft halo. */
 export const glowFragment = /* glsl */ `
   varying vec2 vUv;
-  uniform float uPower;
+  uniform float uPower, uCool;
   void main() {
     float d = length(vUv);
     float fade = smoothstep(1.0, 0.0, d);
     float light = smoothstep(0.075, 0.035, d) + 0.34 * exp(-d * 9.0) + 0.12 * fade * fade;
-    gl_FragColor = vec4(mix(vec3(1.0, 0.52, 0.2), vec3(1.0, 0.9, 0.7), smoothstep(0.15, 0.0, d)) * light * uPower * fade, 0.0);
+    vec3 halo = mix(vec3(1.0, 0.52, 0.2), vec3(0.28, 0.58, 0.9), uCool);
+    vec3 core = mix(vec3(1.0, 0.9, 0.7), vec3(0.85, 0.95, 1.0), uCool);
+    gl_FragColor = vec4(mix(halo, core, smoothstep(0.15, 0.0, d)) * light * uPower * fade, 0.0);
   }
 `;

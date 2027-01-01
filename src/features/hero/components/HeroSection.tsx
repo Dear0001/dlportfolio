@@ -8,8 +8,8 @@ import { profile } from "@/data/profile";
 const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
 /*
-  The name stands in the sea as a silhouette against the first light, and
-  everything else sits on the dark water at the foot of the screen. It is
+  The name stands where a dark hall opens to the sea, and everything else sits
+  on the still water at the foot of the screen. It is
   readable on the first paint. Where the 3D world runs, letters with the same
   outlines take this heading's place, and the camera sails between them.
 */
@@ -21,7 +21,7 @@ export const HeroSection = () => (
   >
     <div
       className="flex items-end overflow-hidden pt-24"
-      style={{ height: `${(scenes["first-light"].horizonY + NAME_DROP) * 100}lvh` }}
+      style={{ height: `${(scenes.entrance.horizonY + NAME_DROP) * 100}lvh` }}
     >
       <h1
         id="hero-title"
@@ -33,7 +33,7 @@ export const HeroSection = () => (
 
     <div data-opening-words className="shell flex w-full flex-1 flex-col justify-between gap-8 pb-8 pt-7 lg:justify-end lg:pb-10">
       <div className="grid gap-y-7 lg:grid-cols-12 lg:items-end lg:gap-x-10">
-        <div className="lg:col-span-7">
+        <div className="[text-shadow:0_0_18px_rgb(6_9_13/0.85),0_0_4px_rgb(6_9_13/0.5)] lg:col-span-7">
           <p className="text-base sm:text-lg">{profile.role}</p>
           <p
             style={rise(120)}
@@ -44,10 +44,10 @@ export const HeroSection = () => (
         </div>
         <div style={rise(200)} className="animate-rise flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
           <Button asChild size="lg" className="px-6">
-            <a href="#projects">Explore my work</a>
+            <a href="#journey">Explore my world</a>
           </Button>
           <Button asChild size="lg" variant="outline" className="border-foreground/40 bg-transparent px-6">
-            <a href="#about">About me</a>
+            <a href="#projects">View projects</a>
           </Button>
           {profile.cv && (
             <Button asChild size="lg" variant="ghost" className="px-4">
@@ -60,10 +60,10 @@ export const HeroSection = () => (
           )}
         </div>
       </div>
-      <div className="flex items-end justify-between text-sm text-foreground/75">
+      <div className="flex items-end justify-between text-sm [text-shadow:0_0_14px_rgb(6_9_13/0.9),0_0_4px_rgb(6_9_13/0.7)]">
         <p>Based in Cambodia</p>
         <a href="#journey" className="inline-flex items-center gap-3 transition-colors hover:text-foreground">
-          Scroll to set sail
+          Scroll to enter
           <span aria-hidden="true" className="relative h-9 w-px overflow-hidden bg-foreground/25">
             <span className="animate-sink absolute inset-x-0 top-0 h-2/5 bg-primary" />
           </span>

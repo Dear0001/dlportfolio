@@ -1,49 +1,53 @@
-import { ImageFrame } from "@/components/shared/ImageFrame";
 import { about, profile, quickFacts } from "@/data/profile";
+import { Picture } from "@/features/journey/components/Picture";
 
+const portrait = {
+  src: "/images/profile/phea-dalen.webp",
+  alt: `Portrait of ${profile.name}`,
+  width: 621,
+  height: 800,
+};
+
+/** The mist closes in, the portrait holds still and the words pass beside it. */
 export const AboutMe = () => (
-  <section id="about" aria-labelledby="about-title" className="scroll-mt-16">
-    <div className="shell grid gap-12 py-20 md:py-32 lg:grid-cols-12 lg:gap-10">
-      <div data-reveal className="lg:col-span-4">
-        {/* Multiply lets the studio's white backdrop take on the morning behind it. */}
-        <div className="max-w-sm bg-[linear-gradient(to_top,hsl(var(--glow)),hsl(var(--sky)))] lg:sticky lg:top-28 lg:max-w-none">
-          <ImageFrame
-            photo
-            image={{
-              src: "/images/profile/phea-dalen.webp",
-              alt: `Portrait of ${profile.name}`,
-              width: 621,
-              height: 800,
-            }}
-            sizes="(min-width: 1024px) 420px, 384px"
-            className="shadow-none"
+  <section id="about" aria-labelledby="about-title" className="scroll-mt-16 lg:mt-[35svh] lg:scroll-mt-0">
+    <div className="shell grid gap-12 py-20 md:py-28 lg:grid-cols-12 lg:gap-10 lg:py-0">
+      <div data-stop="about" className="lg:col-span-5 lg:h-[100svh]">
+        <div className="lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:items-center">
+          <Picture
+            name="portrait"
+            photo={portrait}
+            sizes="(min-width: 1024px) 480px, 384px"
+            className="w-full max-w-sm bg-[linear-gradient(to_top,hsl(var(--glow)),hsl(var(--sky)))] lg:max-w-[min(26rem,56svh)]"
             imageClassName="mix-blend-multiply"
           />
         </div>
       </div>
 
-      <div className="min-w-0 lg:col-span-7 lg:col-start-6">
-        <h2 data-reveal id="about-title" className="display text-4xl md:text-6xl">
-          About me
-        </h2>
-        <p data-reveal className="mt-8 max-w-[38ch] text-2xl font-medium leading-snug md:text-[2rem] md:leading-[1.3]">
-          {about.belief}
-        </p>
+      <div className="min-w-0 lg:col-span-6 lg:col-start-7 lg:pb-[30svh]">
+        <div className="lg:flex lg:min-h-[100svh] lg:flex-col lg:justify-center">
+          <h2 id="about-title" className="display text-4xl md:text-6xl">
+            About me
+          </h2>
+          <p className="mt-8 max-w-[38ch] text-2xl font-medium leading-snug md:text-[2rem] md:leading-[1.3]">
+            {about.belief}
+          </p>
+        </div>
 
-        <div data-reveal-stagger className="mt-14 space-y-10">
+        <div className="mt-14 space-y-10 lg:mt-0 lg:space-y-14">
           {about.parts.map((part) => (
-            <div key={part.title} className="grid gap-2 border-t pt-6 sm:grid-cols-7 sm:gap-8">
-              <h3 className="font-semibold sm:col-span-2">{part.title}</h3>
-              <p className="max-w-[60ch] leading-[1.7] text-muted-foreground sm:col-span-5">{part.text}</p>
+            <div key={part.title} className="border-t border-foreground/25 pt-5">
+              <h3 className="font-display text-xl font-semibold">{part.title}</h3>
+              <p className="mt-3 max-w-[58ch] text-[17px] leading-[1.7]">{part.text}</p>
             </div>
           ))}
         </div>
 
-        <dl data-reveal className="mt-14 grid gap-x-8 gap-y-5 border-t pt-6 text-[15px] sm:grid-cols-2">
+        <dl data-stop="about-end" className="mt-14 grid gap-x-8 gap-y-5 border-t border-foreground/25 pt-6 text-[15px] sm:grid-cols-2">
           {quickFacts.map((fact) => (
             <div key={fact.label}>
-              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="mt-1">{fact.value}</dd>
+              <dt className="text-sm text-foreground/90">{fact.label}</dt>
+              <dd className="mt-1 font-medium">{fact.value}</dd>
             </div>
           ))}
         </dl>

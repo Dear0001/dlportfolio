@@ -32,7 +32,7 @@ export type Project = {
   /** A second screen that stands behind the cover on the homepage. */
   secondScreen?: ProjectScreenshot;
   /** The product's own colours on the homepage, as HSL channels. */
-  world?: { surface: string; accent: string; tone: "light" | "dark" };
+  world?: { surface: string; accent: string };
   /** The engineering decision worth knowing first. */
   keyDecision?: string;
   screenshots?: ProjectScreenshot[];

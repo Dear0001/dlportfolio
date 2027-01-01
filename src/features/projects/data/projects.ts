@@ -45,7 +45,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
-    world: { surface: "256 46% 13%", accent: "256 92% 82%", tone: "dark" },
+    world: { surface: "256 42% 11%", accent: "256 92% 82%" },
     stack: ["Next.js", "TypeScript", "React", "PostgreSQL", "Prisma", "Neon", "Vercel"],
   },
   {
@@ -87,7 +87,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
-    world: { surface: "220 56% 92%", accent: "221 76% 42%", tone: "light" },
+    world: { surface: "216 46% 13%", accent: "212 96% 80%" },
     stack: ["Next.js", "TypeScript", "Spring Boot", "Java", "PostgreSQL", "Flyway", "Docker", "Vercel", "Render"],
   },
   {
@@ -131,7 +131,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
-    world: { surface: "226 72% 9%", accent: "213 96% 76%", tone: "dark" },
+    world: { surface: "226 62% 9%", accent: "213 96% 76%" },
     stack: ["Next.js", "TypeScript", "WebSocket", "PostgreSQL", "Prisma", "Neon", "Vercel", "Render"],
   },
   {
@@ -173,7 +173,7 @@ export const projects: Project[] = [
       width: 1440,
       height: 900,
     },
-    world: { surface: "42 52% 87%", accent: "355 72% 34%", tone: "light" },
+    world: { surface: "14 42% 10%", accent: "40 84% 70%" },
     stack: ["Next.js", "TypeScript", "Spring Boot", "PostgreSQL", "Redis", "MinIO", "Docker", "Caddy"],
     note: "Built and tested; not deployed yet while payment setup with the bank is finalised.",
   },
@@ -199,6 +199,7 @@ export const projects: Project[] = [
       "Designed the PostgreSQL schema",
       "Integrated OneSignal notifications",
     ],
+    world: { surface: "170 34% 8%", accent: "162 52% 68%" },
     stack: ["Spring Boot", "MyBatis", "PostgreSQL", "Next.js", "NextAuth", "OneSignal"],
   },
   {

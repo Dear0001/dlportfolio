@@ -17,6 +17,7 @@ import {
   RepeatWrapping,
   ShaderMaterial,
   SphereGeometry,
+  Vector2,
   Vector3,
   WebGLRenderTarget,
   type Scene,
@@ -28,23 +29,37 @@ import {
   NAME_DISTANCE,
   sceneNames,
   scenes,
+  stopIndex,
+  stops,
+  route,
   timeOfDay,
-  voyage,
   type SceneLook,
 } from "../scenes";
 import {
+  chamberFragment,
+  galleryFragment,
+  galleryVertex,
+  depthFragment,
   glowFragment,
   glowVertex,
+  hallFragment,
   landFragment,
+  lineFragment,
   mistFragment,
   seaFragment,
   skyFragment,
   skyVertex,
   solidFragment,
+  terraceFragment,
   worldVertex,
 } from "../shaders";
 import { createBoat, LANTERN } from "./boat";
+import { createChamber } from "./chamber";
+import { BACK, createGallery, FRONT, rooms } from "./gallery";
+import { createHall, MOUTH } from "./hall";
 import { createLand } from "./land";
+import { createTerrace } from "./terrace";
+import { createPictures } from "./pictures";
 import { createNameLetters, type LetterBox } from "./nameLetters";
 
 /*
@@ -72,6 +87,15 @@ const looks = sceneNames.map((name) => {
     sunDir: sunDirection(look),
   };
 });
+
+/** The mist is thickest here on the way out of the bay, and the cliff takes its chance. */
+const CLIFF = stopIndex("about-end") + 0.65;
+
+/** And again on the way out to the gallery, which stands where the bay was. */
+const GALLERY = stopIndex("quiet-end") + 0.78;
+
+/** The terrace comes into view through the last doorway. */
+const TERRACE = stopIndex("ownership-web") + 0.5;
 
 const NOISE_SIZE = 256;
 
@@ -143,10 +167,14 @@ export function createWorld() {
     uLampPower: { value: 1 },
     uMirror: { value: mirror.texture },
     uMirrorMatrix: { value: new Matrix4() },
+    uFog: { value: 0 },
+    /** Where the water is sheltered: from this z back to this one. */
+    uShelter: { value: new Vector2(0, 0) },
+    uMouth: { value: new Vector3(0, MOUTH.y, MOUTH.z) },
   };
 
   // Each material lists the shared uniforms by reference, so one write reaches all.
-  const solid = (uTint: number, uRough: number, uSheen: number, uGrowth = 0) =>
+  const solid = (uTint: number, uRough: number, uSheen: number, uGrowth = 0, uPale = 0) =>
     new ShaderMaterial({
       uniforms: {
         ...u,
@@ -154,10 +182,17 @@ export function createWorld() {
         uRough: { value: uRough },
         uSheen: { value: uSheen },
         uGrowth: { value: uGrowth },
+        uPale: { value: uPale },
       },
       vertexShader: worldVertex,
       fragmentShader: solidFragment,
       side: DoubleSide,
+    });
+  const line = (uPower: number) =>
+    new ShaderMaterial({
+      uniforms: { ...u, uPower: { value: uPower } },
+      vertexShader: worldVertex,
+      fragmentShader: lineFragment,
     });
   const materials = {
     sky: new ShaderMaterial({
@@ -171,8 +206,21 @@ export function createWorld() {
     far: new ShaderMaterial({ uniforms: u, vertexShader: worldVertex, fragmentShader: landFragment }),
     letters: solid(0.3, 0.1, 0.4),
     rock: solid(0.85, 0.55, 0.1, 1),
+    hills: solid(0.8, 1.1, 0.05, 1.6),
+    plinth: solid(1.5, 0.08, 0.1, 0, 1),
     built: solid(1.5, 0.1, 0.25),
     wood: solid(0.8, 0.2, 0.3),
+    hall: new ShaderMaterial({ uniforms: u, vertexShader: worldVertex, fragmentShader: hallFragment }),
+    chamber: new ShaderMaterial({ uniforms: u, vertexShader: worldVertex, fragmentShader: chamberFragment }),
+    gallery: new ShaderMaterial({
+      uniforms: { ...u, uRooms: { value: rooms.map(({ light }) => new Vector3(...light)) } },
+      vertexShader: galleryVertex,
+      fragmentShader: galleryFragment,
+    }),
+    terrace: new ShaderMaterial({ uniforms: u, vertexShader: galleryVertex, fragmentShader: terraceFragment }),
+    depth: new ShaderMaterial({ vertexShader: worldVertex, fragmentShader: depthFragment, colorWrite: false }),
+    line: line(1),
+    faint: line(0.34),
     mist: new ShaderMaterial({
       uniforms: { ...u, uAmount: { value: 0.5 } },
       vertexShader: worldVertex,
@@ -181,9 +229,9 @@ export function createWorld() {
       depthWrite: false,
     }),
   };
-  const glow = () =>
+  const glow = (uCool = 0) =>
     new ShaderMaterial({
-      uniforms: { uPower: { value: 1 } },
+      uniforms: { uPower: { value: 1 }, uCool: { value: uCool } },
       vertexShader: glowVertex,
       fragmentShader: glowFragment,
       transparent: true,
@@ -216,13 +264,27 @@ export function createWorld() {
   beacon.scale.setScalar(44);
   for (const lamp of [lantern, beacon]) lamp.layers.enable(1);
 
-  const land = createLand(materials.far, materials.rock, materials.built, beacon);
+  const land = createLand(materials.far, materials.rock, materials.hills, materials.built, beacon);
   const letters = createNameLetters(materials.letters);
   letters.group.position.z = -NAME_DISTANCE;
   const boat = createBoat(materials.wood);
-  root.add(land.group, letters.group, boat.group, lantern);
+  const lampLight = glow();
+  const hall = createHall(materials.hall, lampLight);
+  const pictures = createPictures(u, materials.plinth, materials.gallery);
+  const gallery = createGallery(u, { built: materials.gallery, depth: materials.depth, lamp: lampLight });
+  const packet = glow(1);
+  const chamber = createChamber(u, {
+    depth: materials.depth,
+    stone: materials.chamber,
+    line: materials.line,
+    faint: materials.faint,
+    hills: materials.hills,
+    packet,
+  });
+  const terrace = createTerrace(materials.terrace, materials.depth);
+  root.add(land.group, hall.group, terrace.group, chamber.group, gallery.group, pictures.group, letters.group, boat.group, lantern);
 
-  for (const z of [-84, -140, -290]) {
+  for (const z of [-140, -290]) {
     const bank = new Mesh(geometries.mist, materials.mist);
     bank.position.set(0, 7, z);
     root.add(bank);
@@ -236,8 +298,13 @@ export function createWorld() {
   const pointer = { x: 0, y: 0 };
   const sway = { x: 0, y: 0 };
   let elapsed = 0;
+  let compiling = false;
+  let markCompiled = () => {};
+  const compiled = new Promise<void>((resolve) => (markCompiled = resolve));
   let progress: number | null = null;
   let gapX = 0;
+  /** The way between the pair of pictures. */
+  let aisle = 0;
   let boatX: number | null = null;
 
   /** Blend two neighbouring scenes into the shared uniforms. */
@@ -260,10 +327,33 @@ export function createWorld() {
     u.uStars.value = mix(a.stars, b.stars, t);
     // The sun comes up over the first few seconds of a visit.
     u.uSunAmount.value = mix(a.sunAmount, b.sunAmount, t) * mix(0.6, 1, ramp(0.5, 5, elapsed));
-    return { horizonY: mix(a.horizonY, b.horizonY, t), cameraX: mix(a.cameraX, b.cameraX, t) };
+    return mix(a.horizonY, b.horizonY, t);
   };
 
-  const moveCamera = (camera: PerspectiveCamera, cameraX: number, p: number, delta: number) => {
+  /** Where the chapters after the entrance put the camera. */
+  const onRoute = (at: number) => {
+    const i = Math.min(Math.floor(at), stops.length - 1);
+    const a = stops[i];
+    const b = stops[Math.min(i + 1, stops.length - 1)];
+    const t = at - i;
+    // Lingers at each stop without ever quite standing still.
+    const e = mix(t, ramp(0, 1, t), 0.7);
+    let x = mix(a.x, b.x, e);
+    // Steers clear of the first picture, then between the next two.
+    if (a.name === "picture") x = mix(-6.5 * Math.sin(Math.PI * ramp(0, 0.8, t)), aisle, ramp(0.5, 1, t));
+    if (a.name === "pair") x = aisle * (1 - ramp(0.55, 1, t));
+    let fog = mix(a.fog, b.fog, e);
+    if (a.name === "about-end") fog += 0.04 * ramp(0.25, 0.62, t) * (1 - ramp(0.68, 1, t));
+    if (a.name === "quiet-end") {
+      fog = a.fog * (1 - ramp(0, 0.28, t)) + 0.0016 + 0.05 * ramp(0.5, 0.74, t) * (1 - ramp(0.82, 1, t));
+    }
+    return { x, y: mix(a.y, b.y, e), z: mix(a.z, b.z, e), fog };
+  };
+
+  const moveCamera = (camera: PerspectiveCamera, at: number, delta: number) => {
+    const p = Math.min(at, 1);
+    const chapter = onRoute(Math.max(at, 1));
+    u.uFog.value = chapter.fog * ramp(0.5, 1, at);
     sway.x = follow(sway.x, pointer.x, 2.5, delta);
     sway.y = follow(sway.y, pointer.y, 2.5, delta);
     // The gap is narrow: everything idle calms down on the way through it.
@@ -272,18 +362,20 @@ export function createWorld() {
     const drift = elapsed * 0.2;
     const steer = ramp(0, 0.4, p) * (1 - ramp(0.58, 1, p));
     camera.position.set(
-      cameraX + gapX * steer + (sway.x * 1.5 + Math.sin(drift) * 0.5) * loose,
-      mix(CAMERA_HEIGHT, 5, ramp(0.55, 1, p)) + (sway.y * 0.35 + Math.sin(drift * 1.7) * 0.12) * loose,
-      -travelled(p)
+      chapter.x + gapX * steer + (sway.x * 1.5 + Math.sin(drift) * 0.5) * loose,
+      mix(CAMERA_HEIGHT, chapter.y, ramp(0.55, 1, p)) + (sway.y * 0.35 + Math.sin(drift * 1.7) * 0.12) * loose,
+      at < 1 ? -travelled(at) : chapter.z
     );
     camera.rotation.set(0, 0, 0);
   };
 
-  const moveBoat = (camera: PerspectiveCamera, cameraX: number, p: number, delta: number) => {
-    const z = -travelled(p) - 47 - 62 * p;
+  const moveBoat = (at: number, delta: number) => {
+    const p = Math.min(at, 1);
+    const chapter = onRoute(Math.max(at, 1));
+    const z = (at < 1 ? -travelled(at) : chapter.z) - 47 - 62 * p;
     const toName = Math.abs(z + NAME_DISTANCE);
     const beside = ramp(6, 50, toName);
-    const target = mix(gapX + (z > -NAME_DISTANCE ? 5 : 16) * beside, cameraX + 20, ramp(0.6, 1, p));
+    const target = mix(gapX + (z > -NAME_DISTANCE ? 0.5 : 16) * beside, chapter.x * (1 - ramp(5.3, 6, at)) + 20 * (1 - ramp(1.4, 2, at)) - 30 * ramp(3.2, 3.9, at) * (1 - ramp(5.3, 6, at)), ramp(0.6, 1, p));
     const x = boatX === null ? target : follow(boatX, target, 3, delta);
     const turn = boatX === null || delta === 0 ? 0 : (x - boatX) / delta;
     boatX = x;
@@ -308,6 +400,8 @@ export function createWorld() {
   return {
     root,
     pointer,
+    /** Settles when every shader is ready and the world can be shown. */
+    compiled,
 
     /** Stand the name where the page's heading is. */
     placeName(boxes: LetterBox[], height: number) {
@@ -315,9 +409,23 @@ export function createWorld() {
       if (!span) return;
       gapX = span.gap;
       land.arrange(span);
+      const middle = (span.left + span.right) / 2;
+      hall.build(middle, ((span.right - span.left) / 2) * 1.1);
+      u.uMouth.value.x = middle;
+    },
+
+    /** Stands the page's pictures in the bay. */
+    hangPictures: pictures.hang,
+
+    /** Puts the signs up in the chamber and the gallery. */
+    letterSigns(font: string) {
+      chamber.letter(font);
+      gallery.letter(font);
     },
 
     resize(width: number, height: number, pixelRatio: number) {
+      gallery.arrange(width / height);
+      aisle = pictures.arrange(width / height, stops);
       mirror.setSize(
         Math.max(4, Math.round(width * pixelRatio * 0.5)),
         Math.max(4, Math.round(height * pixelRatio * 0.5))
@@ -329,16 +437,39 @@ export function createWorld() {
       const step = Math.min(delta, 0.1);
       elapsed += step;
       u.uTime.value = elapsed;
+      if (!compiling) {
+        // Everything further on too, so nothing stutters when it first appears.
+        // Out of sight until it is done, so the page never waits for it.
+        compiling = true;
+        root.visible = false;
+        void gl.compileAsync(scene, camera).then(() => {
+          root.visible = true;
+          markCompiled();
+        });
+      }
+      if (!root.visible) return;
       const time = timeOfDay.current;
-      const { horizonY, cameraX } = applyTime(time);
+      const horizonY = applyTime(time);
 
       // Wheels move in steps; the camera should not.
-      progress = progress === null ? voyage.current : follow(progress, voyage.current, 7, step);
-      moveCamera(camera, cameraX, progress, step);
-      moveBoat(camera, cameraX, progress, step);
+      progress = progress === null ? route.current : follow(progress, route.current, 7, step);
+      moveCamera(camera, progress, step);
+      moveBoat(progress, step);
       sky.position.set(camera.position.x, 0, camera.position.z);
       sea.position.set(camera.position.x, 0, camera.position.z - 1900);
       letters.group.visible = progress < 0.75;
+      hall.group.visible = progress < 0.6;
+      chamber.group.visible = progress > CLIFF && progress < GALLERY;
+      gallery.group.visible = progress > GALLERY;
+      terrace.group.visible = progress > TERRACE;
+      if (gallery.group.visible) gallery.update(progress, elapsed);
+      // The bay goes with the camera, so there is land beyond the gallery too.
+      land.group.position.z = gallery.group.visible ? BACK + 20 : 0;
+      if (gallery.group.visible) u.uShelter.value.set(FRONT, BACK);
+      else if (chamber.group.visible) u.uShelter.value.set(-645, -1142);
+      else u.uShelter.value.set(0, 0);
+      if (chamber.group.visible) chamber.update(elapsed);
+      lampLight.uniforms.uPower.value = 0.85 + 0.05 * Math.sin(elapsed * 2.3);
       // A slow sweep: mostly dim, bright for a moment as it comes round.
       beacon.material.uniforms.uPower.value = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 0.8), 6);
 
@@ -348,11 +479,17 @@ export function createWorld() {
       camera.updateMatrixWorld();
 
       // The same view from below the surface is what the water reflects.
+      pictures.update(progress, camera, width, height, step);
+
       mirrorCamera.position.copy(camera.position);
       mirrorCamera.position.y *= -1;
       mirrorCamera.updateMatrixWorld();
-      mirrorCamera.projectionMatrix.copy(camera.projectionMatrix);
-      mirrorCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+      mirrorCamera.fov = camera.fov;
+      mirrorCamera.near = camera.near;
+      mirrorCamera.far = camera.far;
+      mirrorCamera.aspect = width / height;
+      // Turned over, so there is as much above the line as the water needs.
+      mirrorCamera.setViewOffset(width, height, 0, (horizonY - 0.5) * height, width, height);
       u.uMirrorMatrix.value
         .copy(toTexture)
         .multiply(mirrorCamera.projectionMatrix)
@@ -367,6 +504,13 @@ export function createWorld() {
       land.dispose();
       letters.dispose();
       boat.dispose();
+      hall.dispose();
+      pictures.dispose();
+      chamber.dispose();
+      gallery.dispose();
+      terrace.dispose();
+      packet.dispose();
+      lampLight.dispose();
       Object.values(geometries).forEach((geometry) => geometry.dispose());
       Object.values(materials).forEach((material) => material.dispose());
       lantern.material.dispose();

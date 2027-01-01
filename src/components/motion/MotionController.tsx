@@ -3,7 +3,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { smoothScrollTo } from "@/lib/smoothScroll";
-import { useScrollDepth } from "./useScrollDepth";
 
 /*
   One place for page-wide motion, so sections can stay server components and
@@ -13,8 +12,7 @@ import { useScrollDepth } from "./useScrollDepth";
     data-reveal-stagger   each direct child reveals on its own; children that
                           arrive together are staggered
 
-  Scroll-linked depth (data-settle, data-tilt and friends) is in
-  useScrollDepth. It also turns clicks on in-page links (#id, /#id while on /) into eased
+  It also turns clicks on in-page links (#id, /#id while on /) into eased
   scrolls. Without JavaScript nothing is hidden and links jump as usual.
 */
 
@@ -135,7 +133,6 @@ function useSmoothAnchors() {
 export function MotionController() {
   const pathname = usePathname();
   useScrollReveal(pathname);
-  useScrollDepth(pathname);
   useSmoothAnchors();
   return null;
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { navItems } from "@/data/navigation";
+import { chapterOf, chapters } from "@/data/navigation";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 import { ScrollProgress } from "./ScrollProgress";
@@ -16,7 +16,7 @@ import {
 } from "@/lib/smoothScroll";
 
 /** Stays in the header on small screens, where the other links are in a menu. */
-const pinned = navItems.find((item) => item.id === "contact");
+const pinned = chapters.find((item) => item.id === "contact");
 
 interface NavigationProps {
   /** The page opens on a dark scene, so the header starts with light text. */
@@ -37,20 +37,18 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
   const lockedRef = useRef(false);
 
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
+    const places = Array.from(document.querySelectorAll<HTMLElement>("[data-chapter]"));
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (lockedRef.current) return;
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          if (entry.isIntersecting) setActive((entry.target as HTMLElement).dataset.chapter ?? null);
         });
       },
       { rootMargin: "-30% 0px -60% 0px" }
     );
-    sections.forEach((section) => observer.observe(section));
+    places.forEach((place) => observer.observe(place));
 
     const tones = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
 
@@ -59,7 +57,6 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
       ticking = false;
       const y = window.scrollY;
       setScrolled(y > 8);
-      if (y < 200 && !lockedRef.current) setActive(null);
 
       // Take on the colours of whatever is passing under the header.
       const under = tones.findLast((el) => el.getBoundingClientRect().top <= 32);
@@ -78,7 +75,7 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
     const onStart = (e: Event) => {
       const { id } = (e as CustomEvent<SmoothScrollDetail>).detail;
       lockedRef.current = true;
-      setActive(id && navItems.some((item) => item.id === id) ? id : null);
+      setActive(chapterOf(id ?? "top"));
     };
     const onEnd = () => {
       lockedRef.current = false;
@@ -169,15 +166,15 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
         </Link>
 
         <ul ref={listRef} className="relative hidden items-center gap-1 lg:flex">
-          {navItems.map((item) => (
+          {chapters.map((item) => (
             <li key={item.id}>
               <a
                 href={`/#${item.id}`}
-                data-nav-id={item.id}
-                aria-current={active === item.id ? "location" : undefined}
+                data-nav-id={item.name}
+                aria-current={active === item.name ? "location" : undefined}
                 className={cn(
                   "block rounded px-3 py-2 text-sm transition-colors duration-300",
-                  active === item.id
+                  active === item.name
                     ? "text-foreground"
                     : "text-foreground/80 hover:text-foreground"
                 )}
@@ -242,7 +239,7 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
       >
         <div className="overflow-hidden">
           <ul className="border-t px-5 pb-4 pt-2">
-            {navItems.map((item, i) => (
+            {chapters.map((item, i) => (
               <li
                 key={item.id}
                 style={{ transitionDelay: isOpen ? `${60 + i * 35}ms` : "0ms" }}
@@ -254,14 +251,29 @@ export const Navigation = ({ startsDark = false }: NavigationProps) => {
                 <a
                   href={`/#${item.id}`}
                   onClick={() => setIsOpen(false)}
-                  aria-current={active === item.id ? "location" : undefined}
+                  aria-current={active === item.name ? "location" : undefined}
                   className={cn(
                     "block py-3 text-base transition-colors",
-                    active === item.id ? "text-foreground" : "text-muted-foreground"
+                    active === item.name ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   {item.label}
                 </a>
+                {item.sections && (
+                  <ul className="-mt-1 flex flex-wrap gap-x-6 pb-2">
+                    {item.sections.map((section) => (
+                      <li key={section.id}>
+                        <a
+                          href={`/#${section.id}`}
+                          onClick={() => setIsOpen(false)}
+                          className="block py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          {section.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

@@ -1,16 +1,15 @@
 /*
-  One horizon, one day. Every scene is the same sea at a different hour, and
+  One place, five chapters, joined by water. Each chapter has its own light, and
   scrolling moves the page from one to the next. The WebGL world and the 2D
   fallback both read these values, so they always agree.
 */
 
 export const sceneNames = [
-  "first-light",
-  "overcast",
-  "clear",
-  "dusk",
-  "night",
-  "new-day",
+  "entrance",
+  "journey",
+  "engineering",
+  "projects",
+  "destination",
 ] as const;
 
 export type SceneName = (typeof sceneNames)[number];
@@ -37,118 +36,93 @@ export interface SceneLook {
   stars: number;
   /** Height of the horizon line, as a fraction of the viewport from the top. */
   horizonY: number;
-  /** Sideways camera position. Near islands slide past far ones. */
-  cameraX: number;
 }
 
 export const scenes: Record<SceneName, SceneLook> = {
-  "first-light": {
-    zenith: "#0a131d",
-    horizon: "#cf8a5e",
-    falloff: 8,
-    sharpness: 1.5,
-    sea: "#050d14",
-    reflect: 0.8,
-    land: "#121d25",
-    cloud: "#3d3540",
-    cloudAmount: 0.6,
-    sun: "#ffc58c",
+  entrance: {
+    zenith: "#2c3742",
+    horizon: "#ffd6a0",
+    falloff: 4.2,
+    sharpness: 1.3,
+    sea: "#07090c",
+    reflect: 0.85,
+    land: "#26292b",
+    cloud: "#a58470",
+    cloudAmount: 0.5,
+    sun: "#ffd59a",
     sunAmount: 1,
-    sunAzimuth: -4,
-    sunElevation: 1,
-    stars: 0.5,
+    sunAzimuth: -3,
+    sunElevation: 3,
+    stars: 0,
     horizonY: 0.56,
-    cameraX: 0,
   },
-  overcast: {
-    zenith: "#a3b4bc",
-    horizon: "#e2e3de",
+  journey: {
+    zenith: "#7ea4ba",
+    horizon: "#ebe6d8",
     falloff: 4.5,
     sharpness: 1,
-    sea: "#8b9695",
+    sea: "#8faba8",
     reflect: 0.7,
-    land: "#6f97a0",
-    cloud: "#dfe1df",
+    land: "#74867c",
+    cloud: "#f4f1ea",
     cloudAmount: 0.75,
-    sun: "#ffffff",
-    sunAmount: 0.12,
-    sunAzimuth: -8,
-    sunElevation: 24,
+    sun: "#fff0d2",
+    sunAmount: 0.4,
+    sunAzimuth: -26,
+    sunElevation: 26,
     stars: 0,
     horizonY: 0.58,
-    cameraX: 0,
   },
-  clear: {
-    zenith: "#5f97b2",
-    horizon: "#e3ebe6",
-    falloff: 5,
-    sharpness: 1,
-    sea: "#2f666e",
-    reflect: 0.75,
-    land: "#4c7c7d",
-    cloud: "#ffffff",
-    cloudAmount: 0.5,
-    sun: "#fff4dc",
-    sunAmount: 0.45,
-    sunAzimuth: -12,
-    sunElevation: 20,
-    stars: 0,
-    horizonY: 0.55,
-    cameraX: 90,
-  },
-  dusk: {
-    zenith: "#14202c",
-    horizon: "#b9633f",
-    falloff: 10,
-    sharpness: 1,
-    sea: "#0b181f",
-    reflect: 0.7,
-    land: "#1a2529",
-    cloud: "#7a4440",
-    cloudAmount: 0.55,
-    sun: "#ff9d5c",
-    sunAmount: 0.75,
-    sunAzimuth: -13,
-    sunElevation: 0.4,
-    stars: 0.15,
-    horizonY: 0.74,
-    cameraX: 180,
-  },
-  night: {
-    zenith: "#050d13",
-    horizon: "#1b3d47",
+  engineering: {
+    zenith: "#050b14",
+    horizon: "#1d3a52",
     falloff: 6,
     sharpness: 1,
-    sea: "#050f14",
+    sea: "#040b13",
     reflect: 0.7,
-    land: "#0a181d",
-    cloud: "#16303a",
-    cloudAmount: 0.3,
-    sun: "#cfe3e6",
-    sunAmount: 0.12,
+    land: "#0b1620",
+    cloud: "#15283a",
+    cloudAmount: 0.35,
+    sun: "#bcd8f0",
+    sunAmount: 0.14,
     sunAzimuth: -14,
-    sunElevation: -7,
-    stars: 1,
-    horizonY: 0.66,
-    cameraX: 260,
+    sunElevation: 14,
+    stars: 0.9,
+    horizonY: 0.62,
   },
-  "new-day": {
-    zenith: "#aebac0",
-    horizon: "#e9dccf",
-    falloff: 4,
+  projects: {
+    zenith: "#0b1119",
+    horizon: "#5b4947",
+    falloff: 8,
     sharpness: 1,
-    sea: "#949e9e",
+    sea: "#070d13",
+    reflect: 0.7,
+    land: "#10181e",
+    cloud: "#33303a",
+    cloudAmount: 0.45,
+    sun: "#f0b68a",
+    sunAmount: 0.3,
+    sunAzimuth: -13,
+    sunElevation: 0.4,
+    stars: 0.5,
+    horizonY: 0.72,
+  },
+  destination: {
+    zenith: "#a3b4c0",
+    horizon: "#ffdfb8",
+    falloff: 3.4,
+    sharpness: 1.1,
+    sea: "#8b9a9b",
     reflect: 0.7,
     land: "#7ba0a8",
-    cloud: "#d9d9d8",
-    cloudAmount: 0.7,
-    sun: "#ffe9cf",
-    sunAmount: 0.3,
-    sunAzimuth: -12,
-    sunElevation: 7,
+    cloud: "#e0d8cf",
+    cloudAmount: 0.6,
+    sun: "#ffe4bd",
+    sunAmount: 0.85,
+    sunAzimuth: -2,
+    sunElevation: 4.5,
     stars: 0,
     horizonY: 0.6,
-    cameraX: 330,
   },
 };
 
@@ -178,7 +152,46 @@ export const skyBlend = (look: SceneLook, elevation: number) =>
 export const timeOfDay = { current: 0 };
 
 /**
- * How far the page has scrolled through the opening: 0 at the very top, 1 when
- * the second scene arrives. The camera sails on this, halfway being the name.
+ * The camera's way through the world. A stop is reached when the element with
+ * its name in `data-stop` is in the middle of the screen, or, for a chapter,
+ * when the top of its `data-chapter` is. `fog` is how quickly distance fades.
  */
-export const voyage = { current: 0 };
+export const stops = [
+  { name: "entrance", x: 0, y: CAMERA_HEIGHT, z: 0, fog: 0 },
+  { name: "journey", x: 0, y: 5, z: -260, fog: 0.0004 },
+  { name: "picture", x: 0, y: 4.4, z: -311, fog: 0.0012 },
+  { name: "pair", x: 0, y: 4.4, z: -388, fog: 0.0016 },
+  { name: "about", x: 0, y: 4.6, z: -472, fog: 0.006 },
+  { name: "about-end", x: 0, y: 4.6, z: -476, fog: 0.007 },
+  { name: "engineering", x: 0, y: 5, z: -556, fog: 0.002 },
+  { name: "gateway", x: -12, y: 4.6, z: -664, fog: 0.0028 },
+  { name: "services", x: -5, y: 4.6, z: -752, fog: 0.003 },
+  { name: "data", x: -3, y: 4.6, z: -858, fog: 0.003 },
+  { name: "support", x: -6, y: 4.6, z: -985, fog: 0.003 },
+  { name: "quiet", x: -6, y: 4.6, z: -994, fog: 0.036 },
+  { name: "quiet-end", x: -5, y: 4.6, z: -1002, fog: 0.036 },
+  { name: "projects", x: 0, y: 5, z: -1168, fog: 0.0016 },
+  { name: "exhibition", x: -12, y: 5, z: -1192, fog: 0.0016 },
+  // One room each, in page order: see world/gallery.ts.
+  { name: "dltyping", x: 8, y: 5, z: -1330, fog: 0.0022 },
+  { name: "dlnova", x: -8, y: 5, z: -1450, fog: 0.0022 },
+  { name: "dltools", x: 8, y: 5, z: -1570, fog: 0.0022 },
+  { name: "dlkroya", x: -8, y: 5, z: -1690, fog: 0.0022 },
+  { name: "dlworkora", x: 8, y: 5, z: -1810, fog: 0.0022 },
+  { name: "ownership-web", x: -8, y: 5, z: -1930, fog: 0.0022 },
+  { name: "e-library", x: 8, y: 5, z: -2050, fog: 0.0022 },
+  { name: "destination", x: 0, y: 5, z: -2158, fog: 0.0012 },
+  { name: "arrival", x: 0, y: 5, z: -2184, fog: 0.0008 },
+  { name: "farewell", x: 0, y: 5, z: -2250, fog: 0.0006 },
+] as const;
+
+export type StopName = (typeof stops)[number]["name"];
+
+export const stopIndex = (name: string) => stops.findIndex((stop) => stop.name === name);
+
+/**
+ * Where the page has got to along the stops: 0 at the very top, 1 when the
+ * second is reached, 1.5 halfway to the third. Halfway to the first stop after
+ * the entrance is the name.
+ */
+export const route = { current: 0 };

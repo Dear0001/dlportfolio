@@ -205,9 +205,71 @@
   opacity: 0;
 }
 
+/* In the 3D bay the pictures are drawn there, and each button lies over its own. */
+@media (min-width: 1024px) {
+  [data-world-live] [data-picture] {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--w, 0);
+    height: var(--h, 0);
+    translate: var(--x, -100vw) var(--y, 0);
+  }
+
+  [data-world-live] [data-picture] > div {
+    opacity: 0;
+  }
+
+  [data-world-live] [data-picture][data-away] {
+    pointer-events: none;
+    translate: -100vw 0;
+  }
+
+  [data-world-live] :has(> [data-picture]) {
+    background: none;
+  }
+}
+
+/* Shade behind words that stand in front of lights. */
+@media (min-width: 1024px) {
+  .shaded {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .shaded::before {
+    content: "";
+    position: absolute;
+    inset: -7rem -9rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, hsl(var(--background) / 0.82) 35%, transparent);
+  }
+}
+
+.room .shaded::before {
+  background: none;
+}
+
+/* In the 3D gallery a project's room is its background. */
+[data-world-live] .room {
+  background: none;
+}
+
+/* The next room is straight behind the words, so they need more shade here. */
+[data-world-live] .room .shaded::before {
+  inset: -4rem -9rem;
+  background: radial-gradient(closest-side, hsl(var(--background) / 0.95) 62%, transparent);
+}
+
+/* Out on the terrace it is sunlight that clears a space for them. */
+[data-world-live] .room .shaded.sunlit::before {
+  inset: -9rem -16rem;
+  background: radial-gradient(closest-side, hsl(36 80% 92% / 0.88) 20%, hsl(36 80% 90% / 0.55) 60%, transparent);
+}
+
 /* Scrolling fades the opening words, unless something in them has focus. */
 [data-world-live] [data-opening-words]:not(:focus-within) {
-  opacity: calc(1 - (var(--voyage, 0) - 0.01) * 11);
+  opacity: calc(1 - (var(--route, 0) - 0.01) * 11);
 }
 
 [data-world-live] [data-opening-words][data-sailed]:not(:focus-within) {
@@ -305,8 +367,12 @@
 
   @media (min-width: 1024px) {
     .hero-name {
-      font-size: min(11.4vw, 27vh, 10.6rem);
+      /* Narrower than the page, so the hall has room to frame it. */
+      font-size: min(8.3vw, 17vh, 10rem);
+      left: 0;
+      text-align: center;
       white-space: nowrap;
+      word-spacing: 0.14em;
     }
   }
 

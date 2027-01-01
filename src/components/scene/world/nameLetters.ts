@@ -30,8 +30,8 @@ export interface NameSpan {
   right: number;
   /** Middle of the gap between the two words. */
   gap: number;
-  /** Two upright strokes wide enough to hide something behind. */
-  strokes: [number, number];
+  /** The upright of the L, wide enough to hide something behind. */
+  stroke: number;
 }
 
 const EM = 1000;
@@ -74,7 +74,7 @@ export function createNameLetters(material: Material) {
       let gap = { width: 0, middle: 0 };
       let previousEnd: number | null = null;
       let first: number | null = null;
-      const strokes: [number, number] = [0, 0];
+      let stroke = 0;
       for (const { char, left, fontSize } of boxes) {
         const geometry = geometries.get(char);
         if (!geometry) continue;
@@ -92,13 +92,11 @@ export function createNameLetters(material: Material) {
           gap = { width: start - previousEnd, middle: (start + previousEnd) / 2 };
         }
         first ??= start;
-        // The right-hand upright of the H, and the upright of the L.
-        if (char === "H") strokes[0] = left * unit + 0.773 * size;
-        if (char === "L") strokes[1] = left * unit + 0.175 * size;
+        if (char === "L") stroke = left * unit + 0.175 * size;
         previousEnd = left * unit + box.max.x * size;
       }
       if (first === null || previousEnd === null) return null;
-      return { left: first, right: previousEnd, gap: gap.middle, strokes };
+      return { left: first, right: previousEnd, gap: gap.middle, stroke };
     },
     dispose: () => geometries.forEach((geometry) => geometry.dispose()),
   };

@@ -8,9 +8,9 @@ export const ProjectActions = ({ project }: { project: Project }) => (
   <div className="flex flex-wrap items-center gap-x-7 gap-y-1 text-[15px]">
     <Link
       href={`/projects/${project.slug}`}
-      className="py-2 font-semibold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary"
+      className="my-1 inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
     >
-      Read case study
+      Explore project
       <span className="sr-only">: {project.name}</span>
     </Link>
     <QuickPreview project={project} />

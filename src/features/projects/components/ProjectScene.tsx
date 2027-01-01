@@ -1,35 +1,40 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ImageFrame } from "@/components/shared/ImageFrame";
 import { cn } from "@/lib/utils";
 import type { Project } from "../types/project.types";
 import { ProjectActions } from "./ProjectActions";
 import { ProjectStatus } from "./ProjectStatus";
 
-const Detail = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="border-t border-foreground/25 pt-4">
-    <dt className="font-semibold">{title}</dt>
-    <dd className="mt-2 text-[15px] leading-relaxed text-foreground/80">{children}</dd>
+const Detail = ({ title, children }: { title: string; children: ReactNode }) => (
+  <div>
+    <dt className="text-sm text-foreground/75">{title}</dt>
+    <dd className="mt-1 text-[15px] leading-relaxed lg:text-sm lg:leading-relaxed xl:text-[15px] xl:leading-relaxed">{children}</dd>
   </div>
 );
 
+interface ProjectSceneProps {
+  project: Project;
+  /** Words to starboard, stage to port. */
+  mirrored?: boolean;
+  /** Team projects sit one level down, under their own heading. */
+  heading?: "h3" | "h4";
+}
+
 /**
- * One product in its own surroundings: its colours, its name at full size and
- * its real screens standing in space. `mirrored` swaps the sides.
+ * One project in its own room. With 3D its stage stands beside the words
+ * (world/gallery.ts) and its screenshots are drawn there; everywhere else the
+ * screenshots sit in the page on the project's own colour.
  */
-export const ProjectScene = ({ project, mirrored }: { project: Project; mirrored?: boolean }) => {
+export const ProjectScene = ({ project, mirrored, heading: Heading = "h3" }: ProjectSceneProps) => {
   const { world, cover, secondScreen } = project;
-  const tone = world?.tone ?? "dark";
   const titleId = `project-${project.slug}`;
 
   return (
     <article
       aria-labelledby={titleId}
-      data-tone={tone}
-      className={cn(
-        "overflow-hidden bg-background text-foreground",
-        tone === "dark" ? "dusk" : "day"
-      )}
+      data-stop={project.slug}
+      className="room overflow-x-clip bg-background lg:flex lg:min-h-[100svh] lg:items-center"
       style={
         world &&
         ({
@@ -39,75 +44,71 @@ export const ProjectScene = ({ project, mirrored }: { project: Project; mirrored
         } as CSSProperties)
       }
     >
-      <div className="shell py-20 md:py-28 lg:py-32">
-        <header className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
-          <h3 id={titleId} className="display text-[clamp(3rem,9.5vw,9rem)] lg:col-span-8">
-            <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-primary">
-              {project.name}
-            </Link>
-          </h3>
-          <div className="lg:col-span-4 lg:pb-3">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <ProjectStatus status={project.status} className="text-foreground/80" />
-              <span className="text-sm text-foreground/80">{project.context}</span>
-            </div>
-            <p className="mt-3 max-w-[40ch] text-lg leading-relaxed">{project.summary}</p>
-          </div>
-        </header>
-
+      <div className="shell grid gap-10 py-20 md:py-28 lg:grid-cols-12 lg:gap-y-5 lg:pb-12 lg:pt-20 xl:gap-y-7">
         {cover && (
-          <div className="relative mt-12 [perspective:1600px] md:mt-16 lg:mt-20">
+          <div
+            className={cn(
+              "relative order-2 lg:order-none lg:col-span-7 lg:row-span-2 lg:row-start-1 lg:self-center",
+              mirrored ? "lg:col-start-1" : "lg:col-start-6"
+            )}
+          >
+            {/* Larger click target; out of the tab order because the title links to the same page. */}
+            <Link href={`/projects/${project.slug}`} tabIndex={-1} data-picture={project.slug} className="group block">
+              <ImageFrame image={cover} sizes="(min-width: 1024px) 55vw, 100vw" />
+            </Link>
             {secondScreen && (
-              <div
-                data-depth="46"
-                className={cn(
-                  "absolute top-[14%] hidden w-[46%] lg:block",
-                  mirrored ? "left-0" : "right-0"
-                )}
-              >
-                <ImageFrame image={secondScreen} sizes="42vw" className="opacity-90" />
+              <div data-picture={`${project.slug}-2`} className="pointer-events-none mt-4 w-2/3 lg:mt-5 lg:w-1/2">
+                <ImageFrame image={secondScreen} sizes="(min-width: 1024px) 40vw, 66vw" />
               </div>
             )}
-            <div
-              data-tilt={mirrored ? "16" : "-16"}
-              className={cn("relative lg:w-[68%]", mirrored && "lg:ml-auto")}
-            >
-              {/* Larger click target; out of the tab order because the title links to the same page. */}
-              <Link href={`/projects/${project.slug}`} tabIndex={-1} className="group block">
-                <ImageFrame
-                  image={cover}
-                  sizes="(min-width: 1440px) 920px, (min-width: 1024px) 65vw, 100vw"
-                  imageClassName="transition-transform duration-500 ease-out-expo group-hover:scale-[1.015]"
-                />
-              </Link>
-            </div>
           </div>
         )}
 
-        <dl
+        <div
+          aria-hidden="true"
           className={cn(
-            "mt-12 grid gap-8 md:mt-16 md:grid-cols-3 md:gap-10",
-            !cover && "lg:mt-20"
+            "shaded hidden lg:col-span-5 lg:row-span-2 lg:row-start-1 lg:block",
+            mirrored ? "lg:col-start-8" : "lg:col-start-1"
+          )}
+        />
+        <header
+          className={cn(
+            "relative order-1 lg:order-none lg:col-span-5 lg:row-start-1 lg:self-end",
+            mirrored ? "lg:col-start-8" : "lg:col-start-1"
           )}
         >
-          <Detail title="My part">
-            <ul className="space-y-1.5">
-              {project.contribution.slice(0, 3).map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </Detail>
-          {project.architecture && <Detail title="Architecture">{project.architecture}</Detail>}
-          <div className="space-y-8">
-            {project.keyDecision && (
-              <Detail title="Key engineering decision">{project.keyDecision}</Detail>
-            )}
-            <Detail title="Stack">{project.stack.join(", ")}</Detail>
+          <Heading id={titleId} className="display text-[clamp(2.75rem,5vw,4.75rem)]">
+            <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-primary">
+              {project.name}
+            </Link>
+          </Heading>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <ProjectStatus status={project.status} className="text-foreground/85" />
+            <span className="text-sm text-foreground/85">{project.context}</span>
           </div>
-        </dl>
+          <p className="mt-4 max-w-[38ch] text-lg leading-relaxed lg:text-base lg:leading-relaxed xl:text-lg xl:leading-relaxed">{project.summary}</p>
+        </header>
 
-        <div className="mt-10">
-          <ProjectActions project={project} />
+        <div
+          className={cn(
+            "relative order-3 lg:order-none lg:col-span-5 lg:row-start-2 lg:self-start",
+            mirrored ? "lg:col-start-8" : "lg:col-start-1"
+          )}
+        >
+          <dl className="max-w-[52ch] space-y-4 lg:space-y-3 xl:space-y-4">
+            <Detail title="My part">
+              <ul className="space-y-1">
+                {project.contribution.slice(0, 3).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </Detail>
+            {project.keyDecision && <Detail title="Key engineering decision">{project.keyDecision}</Detail>}
+            <Detail title="Built with">{project.stack.join(", ")}</Detail>
+          </dl>
+          <div className="mt-7 lg:mt-4 xl:mt-7">
+            <ProjectActions project={project} />
+          </div>
         </div>
       </div>
     </article>

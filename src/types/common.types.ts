@@ -15,6 +15,12 @@ export interface NavItem {
   label: string;
 }
 
+/** A chapter of the homepage. `id` is where its link lands. */
+export interface Chapter extends NavItem {
+  name: string;
+  sections?: NavItem[];
+}
+
 /**
  * Where a skill has been used, strongest first:
  * - professional: in my professional work

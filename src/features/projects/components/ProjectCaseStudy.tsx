@@ -403,7 +403,7 @@ export const ProjectCaseStudy = ({ project, study, previous, next }: ProjectCase
   <article className="mx-auto max-w-6xl px-5 pb-20 pt-28 sm:px-8 md:pt-36">
     <Link
       href="/#projects"
-      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      className="-my-1.5 inline-flex items-center gap-1.5 py-1.5 text-sm text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
       All projects

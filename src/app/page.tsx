@@ -21,10 +21,10 @@ import { FeaturedProjects } from "@/features/projects/components/FeaturedProject
 import { TechnicalSkills } from "@/features/skills/components/TechnicalSkills";
 
 // Match the browser chrome to the sky the page opens on.
-export const viewport: Viewport = { themeColor: scenes["first-light"].zenith };
+export const viewport: Viewport = { themeColor: scenes.entrance.zenith };
 
 // Without scripts the sky cannot follow the page, so each scene paints its own.
-const noScriptStyles = ["overcast", "dusk", "new-day"]
+const noScriptStyles = ["journey", "engineering", "projects", "destination"]
   .map((name) => {
     const look = scenes[name as keyof typeof scenes];
     return `[data-scene="${name}"]{background:linear-gradient(${look.zenith},${look.horizon})}`;
@@ -60,32 +60,47 @@ export default function HomePage() {
         <HorizonStage />
         <Navigation startsDark />
         <main id="main">
-          <CinematicScene scene="first-light" tone="dark">
-            <HeroSection />
-          </CinematicScene>
+          <div data-chapter="entrance">
+            <CinematicScene scene="entrance" tone="dark">
+              <HeroSection />
+            </CinematicScene>
+          </div>
           <SceneTransition long />
-          <CinematicScene scene="overcast" tone="light">
-            <PersonalJourney />
-          </CinematicScene>
-          <CinematicScene scene="clear" tone="light" surface="solid">
-            <AboutMe />
-            <Experience />
-          </CinematicScene>
-          <SceneTransition />
-          <CinematicScene scene="dusk" tone="dark" surface="mixed">
-            <FeaturedProjects />
-          </CinematicScene>
-          <SceneTransition />
-          <CinematicScene scene="night" tone="dark" surface="solid">
-            <TechnicalSkills />
-            <EducationArchive />
-            <EngineeringApproach />
-          </CinematicScene>
-          <SceneTransition />
-          <CinematicScene scene="new-day" tone="light">
-            <ClosingScene />
-          </CinematicScene>
-          <Contact />
+          <div id="journey" data-chapter="journey">
+            <CinematicScene scene="journey" tone="light">
+              <PersonalJourney />
+              <AboutMe />
+            </CinematicScene>
+          </div>
+          <SceneTransition tone="dark" />
+          <div data-chapter="engineering">
+            <CinematicScene scene="engineering" tone="dark">
+              {/* Room to sail in under the cliff before the words begin. */}
+              <div aria-hidden="true" className="hidden h-[60svh] lg:block motion-reduce:lg:hidden" />
+              <Experience />
+              {/* The mist closes in again for the parts that are mostly reading. */}
+              <div className="bg-[linear-gradient(transparent,hsl(var(--background)/0.72)_30svh,hsl(var(--background)/0.72)_calc(100%-30svh),transparent)]">
+                <div data-stop="quiet" />
+                <TechnicalSkills />
+                <EducationArchive />
+                <EngineeringApproach />
+                <div data-stop="quiet-end" />
+              </div>
+            </CinematicScene>
+          </div>
+          <SceneTransition long />
+          <div data-chapter="projects">
+            <CinematicScene scene="projects" tone="dark">
+              <FeaturedProjects />
+            </CinematicScene>
+          </div>
+          <SceneTransition tone="light" />
+          <div data-chapter="destination">
+            <CinematicScene scene="destination" tone="light">
+              <ClosingScene />
+              <Contact />
+            </CinematicScene>
+          </div>
         </main>
         <Footer />
       </div>

@@ -8,8 +8,9 @@ import {
   sceneNames,
   scenes,
   skyBlend,
+  stopIndex,
   timeOfDay,
-  voyage,
+  route,
   type SceneLook,
   type SceneName,
 } from "./scenes";
@@ -72,6 +73,36 @@ const PaintedScene = ({ look }: { look: SceneLook }) => {
   );
 };
 
+/** Stone for the built places, from the innermost frame outwards. */
+const halls = {
+  entrance: ["#5d4a3a", "#332c27", "#1f1c1b", "#121113"],
+  engineering: ["#1c3345", "#14242f", "#0e1a24", "#0a131b"],
+  destination: ["#f3dfc3", "#e6d1b4", "#d9c4a7", "#ccb79b"],
+};
+
+/** A hall in flat tones: nested frames around the light. */
+const PaintedHall = ({ name }: { name: keyof typeof halls }) => {
+  const line = scenes[name].horizonY * 100;
+  const frames = halls[name].map((tone, i) => ({ side: 14 - i * 3.5, top: 14 - i * 3.5, tone }));
+  return (
+    <div className="absolute inset-0 [--k:0.28] lg:[--k:1]">
+      {frames.map(({ side, top, tone }, i) => (
+        <div
+          key={tone}
+          className="absolute inset-0"
+          style={{
+            borderStyle: "solid",
+            borderColor: tone,
+            borderWidth: `${top}lvh calc(${side}vw * var(--k)) 0`,
+            // Below the waterline the frames are only a reflection.
+            maskImage: `linear-gradient(black ${line}%, rgb(0 0 0 / ${0.75 - i * 0.05}) ${line}%, transparent 94%)`,
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
 /** Wide screens with a real GPU, and nobody asking for less. */
 const canRunWebGL = () => {
   if (!window.matchMedia("(min-width: 1024px)").matches) return false;
@@ -100,6 +131,9 @@ export const HorizonStage = () => {
 
   useEffect(() => {
     const regions = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+    const marks = Array.from(document.querySelectorAll<HTMLElement>("[data-chapter], [data-stop]"))
+      .map((el) => ({ el, index: stopIndex(el.dataset.chapter ?? el.dataset.stop ?? "") }))
+      .filter(({ index }) => index >= 0);
     const words = document.querySelector<HTMLElement>("[data-opening-words]");
     const windows = Array.from(document.querySelectorAll<HTMLElement>("[data-window]"));
 
@@ -127,13 +161,22 @@ export const HorizonStage = () => {
       });
       timeOfDay.current = time;
 
-      const ahead = regions[1] ? regions[1].getBoundingClientRect().top - probe : 0;
-      voyage.current = ahead <= 0 ? 1 : window.scrollY / (window.scrollY + ahead);
+      // How far each stop still is from the middle of the screen.
+      const ahead = marks.map(({ el, index }) => {
+        if (index === 0) return -window.scrollY;
+        const box = el.getBoundingClientRect();
+        return box.top + (el.dataset.stop ? box.height / 2 : 0) - probe;
+      });
+      const here = Math.max(0, ahead.findLastIndex((distance) => distance <= 0));
+      const from = marks[here]?.index ?? 0;
+      const to = marks[here + 1]?.index;
+      route.current =
+        to === undefined ? from : from + ((to - from) * -ahead[here]) / (ahead[here + 1] - ahead[here]);
 
       // The opening words clear the way before the camera reaches the name.
       if (words) {
-        words.style.setProperty("--voyage", Math.min(voyage.current, 0.25).toFixed(3));
-        words.toggleAttribute("data-sailed", voyage.current > 0.1);
+        words.style.setProperty("--route", Math.min(route.current, 0.25).toFixed(3));
+        words.toggleAttribute("data-sailed", route.current > 0.1);
       }
 
       // Each painted scene covers the one before it as its hour arrives.
@@ -160,8 +203,19 @@ export const HorizonStage = () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       timeOfDay.current = 0;
-      voyage.current = 0;
+      route.current = 0;
     };
+  }, []);
+
+  // A window made narrow goes back to the 2D version and its layout.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (!wide.matches) setReady(false);
+      setWebgl(wide.matches && canRunWebGL());
+    };
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
   }, []);
 
   // The name stands in the 3D sea, so the heading on the page steps aside.
@@ -203,6 +257,7 @@ export const HorizonStage = () => {
           style={{ opacity: i === 0 ? 1 : 0 }}
         >
           <PaintedScene look={scenes[name]} />
+          {name in halls && <PaintedHall name={name as keyof typeof halls} />}
         </div>
       ))}
       {webgl && (

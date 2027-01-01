@@ -9,6 +9,10 @@ import { measureLetters } from "./world/nameLetters";
 
 /** Checked over this many frames before changing resolution. */
 const SAMPLE = 40;
+/** Full, then sharp enough, then soft. */
+const LEVELS = [1.5, 1, 0.7];
+/** Slow samples in a row at the softest level before giving up on 3D. */
+const PATIENCE = 4;
 
 interface VoyageProps {
   onReady: () => void;
@@ -20,11 +24,14 @@ const Voyage = ({ onReady, onTooSlow }: VoyageProps) => {
   const [world] = useState(createWorld);
   const size = useThree((state) => state.size);
   const dpr = useThree((state) => state.viewport.dpr);
-  const pace = useRef({ frames: 0, seconds: 0, level: 0 });
+  const pace = useRef({ frames: [] as number[], level: 0, slow: 0, smooth: 0, recovered: false });
   const ready = useRef(onReady);
 
   // R3F only disposes what it created itself.
-  useEffect(() => () => world.dispose(), [world]);
+  useEffect(() => {
+    world.hangPictures(document.querySelectorAll<HTMLElement>("[data-picture]"));
+    return () => world.dispose();
+  }, [world]);
 
   useEffect(() => world.resize(size.width, size.height, dpr), [world, size, dpr]);
 
@@ -35,11 +42,15 @@ const Voyage = ({ onReady, onTooSlow }: VoyageProps) => {
     let frame = 0;
     const settled = [
       document.fonts.ready,
+      world.compiled,
       ...(heading?.getAnimations().map((animation) => animation.finished) ?? []),
     ];
     void Promise.allSettled(settled).then(() => {
       if (cancelled) return;
-      if (heading) world.placeName(measureLetters(heading), size.height);
+      if (heading) {
+        world.placeName(measureLetters(heading), size.height);
+        world.letterSigns(getComputedStyle(heading).fontFamily);
+      }
       // Two frames: one to compile the shaders, one to show the result.
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => ready.current());
@@ -67,18 +78,31 @@ const Voyage = ({ onReady, onTooSlow }: VoyageProps) => {
 
     // Long gaps are the tab or the scene waking up, not slow rendering.
     const p = pace.current;
-    if (delta > 0.25 || p.level > 2) return;
-    p.frames += 1;
-    p.seconds += delta;
-    if (p.frames < SAMPLE) return;
-    if (p.seconds / p.frames > 1 / 38) {
-      p.level += 1;
-      if (p.level === 1) setDpr(1);
-      else if (p.level === 2) setDpr(0.7);
-      else onTooSlow();
+    if (delta > 0.25 || p.slow >= PATIENCE) return;
+    p.frames.push(delta);
+    if (p.frames.length < SAMPLE) return;
+    // The typical frame, so a hitch while a picture loads is not held against it.
+    const typical = p.frames.sort((a, b) => a - b)[SAMPLE / 2];
+    const sharpest = Math.min(window.devicePixelRatio, LEVELS[0]);
+    if (typical > 1 / 38) {
+      p.smooth = 0;
+      // Go straight past any level that would change nothing on this screen.
+      const next = LEVELS.findIndex((dpr, i) => i > p.level && dpr < sharpest);
+      if (next > 0) {
+        p.level = next;
+        setDpr(LEVELS[next]);
+      } else if (++p.slow >= PATIENCE) onTooSlow();
+    } else {
+      p.slow = 0;
+      p.smooth += 1;
+      // Something else was busy for a while: try full sharpness again, once.
+      if (p.level > 0 && p.smooth >= 8 && !p.recovered) {
+        p.recovered = true;
+        p.level = 0;
+        setDpr(sharpest);
+      }
     }
-    p.frames = 0;
-    p.seconds = 0;
+    p.frames = [];
   });
 
   return <primitive object={world.root} />;

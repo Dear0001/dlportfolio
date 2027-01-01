@@ -23,7 +23,7 @@ export const ContactForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <h3 className="font-semibold">Write a message</h3>
       <div className="space-y-2">
         <Label htmlFor="contact-name">Your name</Label>
@@ -33,7 +33,7 @@ export const ContactForm = () => {
           onChange={(e) => setName(e.target.value)}
           autoComplete="name"
           required
-          className="bg-card"
+          className="bg-background"
         />
       </div>
       <div className="space-y-2">
@@ -43,8 +43,8 @@ export const ContactForm = () => {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           required
-          rows={6}
-          className="bg-card"
+          rows={5}
+          className="bg-background"
         />
       </div>
       <div className="flex flex-wrap items-center gap-4">
