@@ -140,7 +140,7 @@ const MoreProjects = ({ previous, next }: { previous?: Project; next?: Project }
 
 /* ---------- full engineering case study ---------- */
 
-const sections = [
+export const sections = [
   { id: "overview", title: "Overview" },
   { id: "problem", title: "Problem and objectives" },
   { id: "role", title: "My role" },

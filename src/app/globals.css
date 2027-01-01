@@ -291,6 +291,94 @@
   animation: sink 2800ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
+/*
+  The loading screen: the page's own layout with bars for words, and a band of
+  light passing over them. LoadingScreen ends it once the page is ready; --hold
+  is the longest it waits, and applies even when no script runs.
+*/
+.loader {
+  --hold: 2100ms;
+  --leave: 400ms;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  height: 100lvh;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  animation: loader-leave var(--leave) ease-out var(--hold) both;
+}
+
+.loader-page {
+  --bone: 154 8% 74%;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: hsl(var(--background));
+}
+
+.loader-page.dusk {
+  --bone: 30 16% 34%;
+}
+
+/* Words as bars: the text sets the size and is not drawn. */
+.loader .bone {
+  color: transparent;
+  background: linear-gradient(hsl(var(--bone)), hsl(var(--bone))) center / 100% 0.66em no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.loader .bone-block {
+  color: transparent;
+  border-color: transparent;
+  background: hsl(var(--bone));
+  background-clip: border-box;
+}
+
+/*
+  A veil in the page's own colour dims the bars, and the gap in it is the light.
+  It cannot be seen against the page, and moving it costs no repainting.
+*/
+.loader-page::after {
+  content: "";
+  position: absolute;
+  inset: 0 -100%;
+  background: linear-gradient(
+    100deg,
+    hsl(var(--background) / 0.5) 42%,
+    transparent 50%,
+    hsl(var(--background) / 0.5) 58%
+  );
+  animation: loader-sweep 1400ms ease-in-out infinite;
+}
+
+@keyframes loader-sweep {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(30%);
+  }
+}
+
+@keyframes loader-leave {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-page::after {
+    display: none;
+  }
+}
+
 /* Page changes: the old page leaves quickly, the new one fades in (300ms). */
 @keyframes page-fade {
   from {

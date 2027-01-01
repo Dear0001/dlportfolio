@@ -13,7 +13,7 @@ src/
 ├── app/                 # App Router: layout, page, 404, robots.ts, sitemap.ts, globals.css
 ├── components/
 │   ├── ui/              # shadcn/ui primitives (button, dialog, input, label, textarea)
-│   ├── layout/          # Navigation (client), ScrollProgress, Footer
+│   ├── layout/          # Navigation (client), LoadingScreen, ScrollProgress, Footer
 │   ├── motion/          # MotionController (reveals, in-page scrolling), PageTransition
 │   ├── scene/           # The horizon behind the homepage: palettes, WebGL canvas, 2D fallback
 │   └── shared/          # Section, ImageFrame
@@ -58,6 +58,11 @@ The 3D world is plain Three.js in `components/scene/world/`, apart from React:
 rocks and lighthouse, `boat.ts` the lantern boat. The letters are measured from the real `<h1>`, which stays in
 the page for readers, search and the 2D version. If the name or its font changes,
 regenerate `glyphs.ts`.
+
+`LoadingScreen` covers a page with its skeleton on a visit or a refresh, until
+fonts and scripts are ready. `HeroSkeleton` and `CaseStudySkeleton` repeat the
+layout classes of the components they stand in for, so change them together. The
+longest it can stay is `--hold` plus `--leave` in `globals.css`.
 
 WebGL loads after the page is idle, on screens from 1024px. Phones, tablets,
 reduced motion, data saver, missing or slow WebGL all get the 2D version.

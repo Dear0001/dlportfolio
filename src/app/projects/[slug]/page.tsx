@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
+import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { Navigation } from "@/components/layout/Navigation";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
+import { CaseStudySkeleton } from "@/features/projects/components/CaseStudySkeleton";
 import { ProjectCaseStudy } from "@/features/projects/components/ProjectCaseStudy";
 import { getCaseStudy } from "@/features/projects/data/caseStudies";
 import { getProject, projects } from "@/features/projects/data/projects";
@@ -68,6 +70,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   return (
     <PageTransition key={project.slug}>
       <div className="min-h-screen">
+        <LoadingScreen>
+          <CaseStudySkeleton project={project} study={getCaseStudy(project.slug)} />
+        </LoadingScreen>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

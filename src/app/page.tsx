@@ -1,5 +1,6 @@
 import type { Viewport } from "next";
 import { Footer } from "@/components/layout/Footer";
+import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { Navigation } from "@/components/layout/Navigation";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { CinematicScene } from "@/components/scene/CinematicScene";
@@ -16,6 +17,7 @@ import { EducationArchive } from "@/features/education/components/EducationArchi
 import { EngineeringApproach } from "@/features/engineering/components/EngineeringApproach";
 import { Experience } from "@/features/experience/components/Experience";
 import { HeroSection } from "@/features/hero/components/HeroSection";
+import { HeroSkeleton } from "@/features/hero/components/HeroSkeleton";
 import { PersonalJourney } from "@/features/journey/components/PersonalJourney";
 import { FeaturedProjects } from "@/features/projects/components/FeaturedProjects";
 import { TechnicalSkills } from "@/features/skills/components/TechnicalSkills";
@@ -47,6 +49,9 @@ export default function HomePage() {
   return (
     <PageTransition>
       <div className="min-h-screen">
+        <LoadingScreen>
+          <HeroSkeleton />
+        </LoadingScreen>
         <script
           type="application/ld+json"
           // Escape "<" so the payload can never close the script tag.
