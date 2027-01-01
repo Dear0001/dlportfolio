@@ -19,9 +19,9 @@ interface Profile {
 
 export const profile: Profile = {
   name: "Phea Dalen",
-  role: "Backend Engineer",
+  role: "Software Engineer / Backend Developer",
   headline:
-    "Building reliable backend systems and meaningful digital products.",
+    "Building reliable systems and meaningful digital experiences.",
   email: "dalensophea34@gmail.com",
   links: {
     github: "https://github.com/Dear0001",

@@ -67,18 +67,19 @@
 
   /* The same palette after sunset. Anything inside picks it up by itself. */
   .dusk {
-    --background: 196 42% 7%;
-    --foreground: 100 12% 93%;
-    --card: 194 32% 11%;
-    --card-foreground: 100 12% 93%;
-    --primary: 150 38% 70%;
-    --primary-foreground: 160 40% 8%;
-    --accent: 192 24% 17%;
-    --accent-foreground: 100 12% 93%;
-    --muted-foreground: 150 8% 69%;
-    --border: 190 18% 22%;
-    --input: 160 10% 42%;
-    --ring: 150 38% 70%;
+    /* Midnight and charcoal, with lantern light for anything you can act on. */
+    --background: 210 36% 6%;
+    --foreground: 36 22% 93%;
+    --card: 210 28% 10%;
+    --card-foreground: 36 22% 93%;
+    --primary: 30 78% 74%;
+    --primary-foreground: 212 42% 8%;
+    --accent: 210 22% 16%;
+    --accent-foreground: 36 22% 93%;
+    --muted-foreground: 212 10% 70%;
+    --border: 210 16% 21%;
+    --input: 210 10% 43%;
+    --ring: 30 78% 74%;
   }
 }
 
@@ -193,6 +194,39 @@
   to {
     transform: none;
   }
+}
+
+/* The 3D letters take over from the heading, which stays for everyone else. */
+.hero-name {
+  transition: opacity 1000ms ease-in-out;
+}
+
+[data-world-live] .hero-name {
+  opacity: 0;
+}
+
+/* Scrolling fades the opening words, unless something in them has focus. */
+[data-world-live] [data-opening-words]:not(:focus-within) {
+  opacity: calc(1 - (var(--voyage, 0) - 0.01) * 11);
+}
+
+[data-world-live] [data-opening-words][data-sailed]:not(:focus-within) {
+  pointer-events: none;
+}
+
+/* A drop of light running down the scroll cue. */
+@keyframes sink {
+  from {
+    transform: translateY(-100%);
+  }
+  70%,
+  to {
+    transform: translateY(250%);
+  }
+}
+
+.animate-sink {
+  animation: sink 2800ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 /* Page changes: the old page leaves quickly, the new one fades in (300ms). */

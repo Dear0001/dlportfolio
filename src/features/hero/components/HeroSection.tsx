@@ -1,6 +1,6 @@
 import { Download } from "lucide-react";
 import type { CSSProperties } from "react";
-import { scenes } from "@/components/scene/scenes";
+import { NAME_DROP, scenes } from "@/components/scene/scenes";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
 
@@ -8,9 +8,10 @@ import { profile } from "@/data/profile";
 const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
 
 /*
-  The name stands on the horizon as a silhouette against the first light, and
-  everything else sits on the dark water below it. It is readable on the first
-  paint; the entrance only lifts it the last few centimetres out of the sea.
+  The name stands in the sea as a silhouette against the first light, and
+  everything else sits on the dark water at the foot of the screen. It is
+  readable on the first paint. Where the 3D world runs, letters with the same
+  outlines take this heading's place, and the camera sails between them.
 */
 export const HeroSection = () => (
   <section
@@ -20,45 +21,54 @@ export const HeroSection = () => (
   >
     <div
       className="flex items-end overflow-hidden pt-24"
-      style={{ height: `${scenes["first-light"].horizonY * 100}lvh` }}
+      style={{ height: `${(scenes["first-light"].horizonY + NAME_DROP) * 100}lvh` }}
     >
       <h1
         id="hero-title"
-        className="display hero-name shell w-full text-[hsl(192_48%_8%)]"
+        className="display hero-name shell w-full text-[hsl(212_45%_7%)]"
       >
         {profile.name}
       </h1>
     </div>
 
-    <div className="shell flex w-full flex-1 flex-col pb-8 pt-7 lg:pb-10 lg:pt-10">
-      <div className="grid gap-x-10 gap-y-7 lg:grid-cols-12">
-        <p className="font-display text-2xl font-semibold sm:text-3xl lg:col-span-4">
-          {profile.role}
-        </p>
-        <div className="lg:col-span-7 lg:col-start-6">
-          <p style={rise(120)} className="animate-rise max-w-[36ch] text-xl leading-snug sm:text-2xl sm:leading-snug">
+    <div data-opening-words className="shell flex w-full flex-1 flex-col justify-between gap-8 pb-8 pt-7 lg:justify-end lg:pb-10">
+      <div className="grid gap-y-7 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+        <div className="lg:col-span-7">
+          <p className="text-base sm:text-lg">{profile.role}</p>
+          <p
+            style={rise(120)}
+            className="animate-rise mt-2 max-w-[30ch] text-balance font-display text-2xl font-semibold leading-tight sm:text-3xl sm:leading-tight"
+          >
             {profile.headline}
           </p>
-          <div style={rise(200)} className="animate-rise mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="px-6">
-              <a href="#projects">Explore My Work</a>
+        </div>
+        <div style={rise(200)} className="animate-rise flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+          <Button asChild size="lg" className="px-6">
+            <a href="#projects">Explore my work</a>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="border-foreground/40 bg-transparent px-6">
+            <a href="#about">About me</a>
+          </Button>
+          {profile.cv && (
+            <Button asChild size="lg" variant="ghost" className="px-4">
+              <a href={profile.cv} download>
+                <Download aria-hidden="true" />
+                Download CV
+                <span className="sr-only">(PDF)</span>
+              </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-foreground/40 bg-transparent px-6">
-              <a href="#about">About Me</a>
-            </Button>
-            {profile.cv && (
-              <Button asChild size="lg" variant="ghost" className="px-4">
-                <a href={profile.cv} download>
-                  <Download aria-hidden="true" />
-                  Download CV
-                  <span className="sr-only">(PDF)</span>
-                </a>
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       </div>
-      <p className="mt-auto pt-8 text-sm text-foreground/75">Based in Cambodia</p>
+      <div className="flex items-end justify-between text-sm text-foreground/75">
+        <p>Based in Cambodia</p>
+        <a href="#journey" className="inline-flex items-center gap-3 transition-colors hover:text-foreground">
+          Scroll to set sail
+          <span aria-hidden="true" className="relative h-9 w-px overflow-hidden bg-foreground/25">
+            <span className="animate-sink absolute inset-x-0 top-0 h-2/5 bg-primary" />
+          </span>
+        </a>
+      </div>
     </div>
   </section>
 );

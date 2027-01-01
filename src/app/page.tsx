@@ -63,7 +63,7 @@ export default function HomePage() {
           <CinematicScene scene="first-light" tone="dark">
             <HeroSection />
           </CinematicScene>
-          <SceneTransition />
+          <SceneTransition long />
           <CinematicScene scene="overcast" tone="light">
             <PersonalJourney />
           </CinematicScene>

@@ -9,6 +9,7 @@ import {
   scenes,
   skyBlend,
   timeOfDay,
+  voyage,
   type SceneLook,
   type SceneName,
 } from "./scenes";
@@ -99,6 +100,7 @@ export const HorizonStage = () => {
 
   useEffect(() => {
     const regions = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+    const words = document.querySelector<HTMLElement>("[data-opening-words]");
     const windows = Array.from(document.querySelectorAll<HTMLElement>("[data-window]"));
 
     let frame = 0;
@@ -125,6 +127,15 @@ export const HorizonStage = () => {
       });
       timeOfDay.current = time;
 
+      const ahead = regions[1] ? regions[1].getBoundingClientRect().top - probe : 0;
+      voyage.current = ahead <= 0 ? 1 : window.scrollY / (window.scrollY + ahead);
+
+      // The opening words clear the way before the camera reaches the name.
+      if (words) {
+        words.style.setProperty("--voyage", Math.min(voyage.current, 0.25).toFixed(3));
+        words.toggleAttribute("data-sailed", voyage.current > 0.1);
+      }
+
       // Each painted scene covers the one before it as its hour arrives.
       layers.current.forEach((layer, i) => {
         if (layer) layer.style.opacity = i === 0 ? "1" : String(clamp01(time - i + 1));
@@ -149,8 +160,16 @@ export const HorizonStage = () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       timeOfDay.current = 0;
+      voyage.current = 0;
     };
   }, []);
+
+  // The name stands in the 3D sea, so the heading on the page steps aside.
+  const live = webgl && ready;
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-world-live", live);
+    return () => document.documentElement.removeAttribute("data-world-live");
+  }, [live]);
 
   // The 3D world is an upgrade. It waits until the page is loaded and idle.
   useEffect(() => {
@@ -171,7 +190,7 @@ export const HorizonStage = () => {
   return (
     <div
       aria-hidden="true"
-      data-stage={webgl && ready ? "webgl" : "painted"}
+      data-stage={live ? "webgl" : "painted"}
       className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[100lvh] overflow-hidden"
     >
       {sceneNames.map((name, i) => (

@@ -43,22 +43,22 @@ export interface SceneLook {
 
 export const scenes: Record<SceneName, SceneLook> = {
   "first-light": {
-    zenith: "#122a35",
-    horizon: "#f2bd93",
-    falloff: 4,
-    sharpness: 2,
-    sea: "#0a1f26",
-    reflect: 0.4,
-    land: "#1d3a42",
-    cloud: "#e9a283",
-    cloudAmount: 0.28,
-    sun: "#ffd2a1",
+    zenith: "#0a131d",
+    horizon: "#cf8a5e",
+    falloff: 8,
+    sharpness: 1.5,
+    sea: "#050d14",
+    reflect: 0.8,
+    land: "#121d25",
+    cloud: "#3d3540",
+    cloudAmount: 0.6,
+    sun: "#ffc58c",
     sunAmount: 1,
-    sunAzimuth: 20,
-    sunElevation: 1.2,
-    stars: 0,
+    sunAzimuth: -4,
+    sunElevation: 1,
+    stars: 0.5,
     horizonY: 0.56,
-    cameraX: -190,
+    cameraX: 0,
   },
   overcast: {
     zenith: "#a3b4bc",
@@ -76,7 +76,7 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 24,
     stars: 0,
     horizonY: 0.58,
-    cameraX: -70,
+    cameraX: 0,
   },
   clear: {
     zenith: "#5f97b2",
@@ -94,7 +94,7 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 20,
     stars: 0,
     horizonY: 0.55,
-    cameraX: 20,
+    cameraX: 90,
   },
   dusk: {
     zenith: "#14202c",
@@ -112,7 +112,7 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 0.4,
     stars: 0.15,
     horizonY: 0.74,
-    cameraX: 110,
+    cameraX: 180,
   },
   night: {
     zenith: "#050d13",
@@ -130,7 +130,7 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: -7,
     stars: 1,
     horizonY: 0.66,
-    cameraX: 190,
+    cameraX: 260,
   },
   "new-day": {
     zenith: "#aebac0",
@@ -148,12 +148,23 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 7,
     stars: 0,
     horizonY: 0.6,
-    cameraX: 260,
+    cameraX: 330,
   },
 };
 
 /** The camera's vertical field of view, in degrees. */
 export const FIELD_OF_VIEW = 38;
+
+/** Where the page opens: this high above the water, this far from the name. */
+export const CAMERA_HEIGHT = 3;
+export const NAME_DISTANCE = 100;
+
+/**
+ * The name stands in the water, so its foot is a little below the horizon.
+ * This is by how much, as a fraction of the viewport's height.
+ */
+export const NAME_DROP =
+  CAMERA_HEIGHT / NAME_DISTANCE / (2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360));
 
 /** How far the sky has turned to its overhead colour. Same curve as shaders.ts. */
 export const skyBlend = (look: SceneLook, elevation: number) =>
@@ -165,3 +176,9 @@ export const skyBlend = (look: SceneLook, elevation: number) =>
  * WebGL scene every frame, so scrolling never re-renders React.
  */
 export const timeOfDay = { current: 0 };
+
+/**
+ * How far the page has scrolled through the opening: 0 at the very top, 1 when
+ * the second scene arrives. The camera sails on this, halfway being the name.
+ */
+export const voyage = { current: 0 };

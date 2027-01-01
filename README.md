@@ -36,7 +36,15 @@ by both the WebGL world and its 2D version.
   light or dark text (`data-tone`, which the header follows too).
 - `data-window` marks where the world can be seen. When none is on screen the
   canvas stops rendering.
-- `SceneTransition` is the gap between two scenes where the light changes.
+- `SceneTransition` is the gap between two scenes where the light changes. The
+  `long` one after the hero is where the camera sails through the name.
+
+The 3D world is plain Three.js in `components/scene/world/`, apart from React:
+`createWorld.ts` owns the camera, the water's mirror and every frame,
+`nameLetters.ts` the name, `land.ts` the islands, rocks and lighthouse, `boat.ts`
+the lantern boat. The letters are measured from the real `<h1>`, which stays in
+the page for readers, search and the 2D version. If the name or its font changes,
+regenerate `glyphs.ts`.
 
 WebGL loads after the page is idle, on screens from 1024px. Phones, tablets,
 reduced motion, data saver, missing or slow WebGL all get the 2D version.
