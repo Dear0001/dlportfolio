@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Navigation } from "@/components/layout/Navigation";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { siteConfig } from "@/config/site";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
@@ -18,33 +19,34 @@ const personJsonLd = {
   name: profile.name,
   jobTitle: experience.title,
   url: `${siteConfig.url}/`,
-  worksFor: { "@type": "Organization", name: experience.company },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Royal University of Phnom Penh" },
   sameAs: [profile.links.github, profile.links.linkedin],
 };
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
-      <script
-        type="application/ld+json"
-        // Escape "<" so the payload can never close the script tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
-      <Navigation />
-      <main id="main">
-        <HeroSection />
-        <AboutMe />
-        <Experience />
-        <TechnicalSkills />
-        <FeaturedProjects />
-        <EducationArchive />
-        <EngineeringApproach />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <PageTransition>
+      <div className="min-h-screen">
+        <script
+          type="application/ld+json"
+          // Escape "<" so the payload can never close the script tag.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <Navigation />
+        <main id="main">
+          <HeroSection />
+          <AboutMe />
+          <Experience />
+          <FeaturedProjects />
+          <TechnicalSkills />
+          <EducationArchive />
+          <EngineeringApproach />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </PageTransition>
   );
 }

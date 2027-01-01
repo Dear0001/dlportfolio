@@ -2,35 +2,35 @@ import type { SkillGroup, SkillItem } from "@/types/common.types";
 
 // Keep every claim here verifiable: no invented metrics, users or features.
 
-// use: "production" = FTB Bank production systems; "project" = appears in a
+// use: "professional" = used in my day job; "project" = appears in a
 // project on this site, in its stack or case study. Unset = training, coursework or self-study.
 
 // Ordered by how central each group is to my work, most central first.
 export const skillGroups: SkillGroup[] = [
   {
-    title: "Core",
+    title: "Backend",
     items: [
-      { name: "Java", use: "production" },
-      { name: "Spring Boot", use: "production" },
+      { name: "Java", use: "professional" },
+      { name: "Spring Boot", use: "professional" },
+      { name: "Spring Security", use: "professional" },
     ],
   },
   {
     title: "Database",
     items: [
-      { name: "PostgreSQL", use: "production" },
-      { name: "Oracle Database", use: "production" },
+      { name: "PostgreSQL", use: "professional" },
+      { name: "Oracle Database", use: "professional" },
     ],
   },
   {
-    title: "API",
+    title: "API and integration",
     items: [
-      { name: "RESTful APIs", use: "production" },
-      { name: "Third-party API integration", use: "production" },
-      { name: "Spring Security", use: "production" },
+      { name: "RESTful APIs", use: "professional" },
+      { name: "Third-party API integration", use: "professional" },
     ],
   },
   {
-    title: "Full-stack",
+    title: "Frontend",
     items: [
       { name: "Next.js", use: "project" },
       { name: "React", use: "project" },
@@ -40,7 +40,7 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Infrastructure",
     items: [
-      { name: "Docker", use: "production" },
+      { name: "Docker", use: "professional" },
       { name: "Linux" },
       // GitHub Actions workflows in DLNova, DLTools and DLKroya.
       { name: "CI/CD", use: "project" },

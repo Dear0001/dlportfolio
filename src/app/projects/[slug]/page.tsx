@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Navigation } from "@/components/layout/Navigation";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { siteConfig } from "@/config/site";
 import { profile } from "@/data/profile";
 import { ProjectCaseStudy } from "@/features/projects/components/ProjectCaseStudy";
@@ -65,21 +66,23 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
   };
 
   return (
-    <div className="min-h-screen">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-      <Navigation />
-      <main id="main">
-        <ProjectCaseStudy
-          project={project}
-          study={getCaseStudy(project.slug)}
-          previous={projects[index - 1]}
-          next={projects[index + 1]}
+    <PageTransition key={project.slug}>
+      <div className="min-h-screen">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-      </main>
-      <Footer />
-    </div>
+        <Navigation />
+        <main id="main">
+          <ProjectCaseStudy
+            project={project}
+            study={getCaseStudy(project.slug)}
+            previous={projects[index - 1]}
+            next={projects[index + 1]}
+          />
+        </main>
+        <Footer />
+      </div>
+    </PageTransition>
   );
 }

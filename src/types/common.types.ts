@@ -17,11 +17,11 @@ export interface NavItem {
 
 /**
  * Where a skill has been used, strongest first:
- * - production: in production banking systems at FTB Bank
+ * - professional: in my professional work
  * - project: in a project shown on this site (see its stack)
  * Leave it unset for training, coursework or self-study.
  */
-export type SkillUse = "production" | "project";
+export type SkillUse = "professional" | "project";
 
 export interface SkillItem {
   name: string;

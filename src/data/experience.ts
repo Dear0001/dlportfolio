@@ -1,34 +1,32 @@
 // Keep every claim here verifiable: no invented metrics, users or features.
+// Do not name the employer, its departments or its internal applications.
 
 export const experience = {
   title: "Backend Developer",
-  company: "FTB Bank",
-  department: "Digital Engineering Development",
+  industry: "Financial Services Industry",
   period: "May 2025 – Present",
   summary:
-    "I develop, support and maintain the bank's digital banking applications, working on the backend services, databases and integrations that connect them to payment systems and external providers.",
+    "I develop, support and maintain digital financial services, working on the backend services, databases and integrations that connect them to payment systems and external providers.",
   groups: [
     {
-      title: "Digital banking products",
+      title: "Backend and APIs",
       items: [
-        "Develop and maintain the Mobile Banking application backend",
-        "Develop and maintain the Merchant Application",
-        "Build and support POS merchant integrations",
-        "Integrate payment systems and work on transaction processing",
-      ],
-    },
-    {
-      title: "Backend and data",
-      items: [
-        "Build backend services in Java and Spring Boot, secured with Spring Security",
+        "Build backend services and REST APIs in Java and Spring Boot",
+        "Secure services with Spring Security",
+        "Maintain services and optimise their performance",
         "Run services in Docker containers",
-        "Develop and maintain PostgreSQL and Oracle databases",
-        "Maintain and optimise the performance of backend services",
-        "Integrate third-party APIs and external service providers",
       ],
     },
     {
-      title: "Delivery and support",
+      title: "Payments, integrations and data",
+      items: [
+        "Integrate payment systems and work on transaction processing",
+        "Integrate third-party APIs and external service providers",
+        "Develop and maintain PostgreSQL and Oracle databases",
+      ],
+    },
+    {
+      title: "Reliability and support",
       items: [
         "Support SIT, UAT and production environments",
         "Troubleshoot production and integration issues through to resolution",
@@ -37,6 +35,5 @@ export const experience = {
       ],
     },
   ],
-  note:
-    "Details are kept general to respect the bank's confidentiality. No internal systems, data or code are described here.",
+  note: "Details are kept general for confidentiality. No internal systems, data or code are described here.",
 };

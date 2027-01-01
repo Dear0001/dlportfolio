@@ -18,9 +18,10 @@ import { smoothScrollTo } from "@/lib/smoothScroll";
 
 const TARGETS =
   "[data-reveal], [data-reveal-stagger] > :not([data-reveal-stagger])";
-const STAGGER_MS = 80;
-const MAX_STAGGER_MS = 400;
-const DURATION_MS = 800;
+const STAGGER_MS = 60;
+const MAX_STAGGER_MS = 180;
+/** Matches --dur-reveal in globals.css. */
+const DURATION_MS = 500;
 
 function useScrollReveal(pathname: string) {
   // Layout effect: it must run before the new page paints, or content in

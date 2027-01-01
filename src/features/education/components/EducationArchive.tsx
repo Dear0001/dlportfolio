@@ -59,11 +59,11 @@ export const EducationArchive = () => {
         </ol>
 
         <h4 className="mt-10 font-semibold">What the training covered</h4>
-        <dl className="mt-4 divide-y border-y">
+        <dl className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {training.topics.map((topic) => (
-            <div key={topic.title} className="grid gap-1 py-3 sm:grid-cols-8 sm:gap-6">
-              <dt className="text-[15px] font-medium sm:col-span-3">{topic.title}</dt>
-              <dd className="text-[15px] text-muted-foreground sm:col-span-5">
+            <div key={topic.title} className="border-t pt-3">
+              <dt className="text-[15px] font-medium">{topic.title}</dt>
+              <dd className="mt-1 text-[15px] leading-relaxed text-muted-foreground">
                 {topic.items.join(", ")}
               </dd>
             </div>

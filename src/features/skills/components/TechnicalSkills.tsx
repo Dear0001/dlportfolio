@@ -4,8 +4,8 @@ import type { SkillItem, SkillUse } from "@/types/common.types";
 import { cn } from "@/lib/utils";
 
 const useLabel: Record<SkillUse, string> = {
-  production: "Used in production banking systems at FTB Bank",
-  project: "Used in a project shown on this site",
+  professional: "Used in my professional work",
+  project: "Used in a project on this site",
 };
 
 const UseMark = ({ use }: { use: SkillUse }) => (
@@ -13,7 +13,7 @@ const UseMark = ({ use }: { use: SkillUse }) => (
     aria-hidden="true"
     className={cn(
       "mr-1.5 inline-block h-2 w-2 -translate-y-[1px] rounded-full",
-      use === "production" ? "bg-primary" : "border-[1.5px] border-primary"
+      use === "professional" ? "bg-primary" : "border-[1.5px] border-primary"
     )}
   />
 );
@@ -26,7 +26,7 @@ const SkillList = ({ items, className }: { items: SkillItem[]; className?: strin
         {item.name}
         {item.use && (
           <span className="sr-only">
-            {item.use === "production" ? " (used in production)" : " (used in projects)"}
+            {item.use === "professional" ? " (professional work)" : " (projects)"}
           </span>
         )}
       </li>
@@ -40,7 +40,7 @@ export const TechnicalSkills = () => (
     title="Technical skills"
     intro="Ordered by how central they are to my work, and marked by where I've used them."
   >
-    <ul className="mb-8 space-y-1.5 text-sm text-muted-foreground">
+    <ul className="mb-8 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-muted-foreground">
       {(Object.keys(useLabel) as SkillUse[]).map((use) => (
         <li key={use}>
           <UseMark use={use} />
@@ -48,8 +48,7 @@ export const TechnicalSkills = () => (
         </li>
       ))}
       <li>
-        <span aria-hidden="true" className="mr-1.5 inline-block w-2" />
-        Unmarked: training, coursework or self-study
+        Unmarked: training or self-study
       </li>
     </ul>
 

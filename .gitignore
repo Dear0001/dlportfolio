@@ -33,3 +33,6 @@ next-env.d.ts
 # env files
 .env*
 !.env.example
+
+# Personal files kept out of the repo and the public site (full CV)
+/private/

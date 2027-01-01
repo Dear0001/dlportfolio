@@ -13,20 +13,24 @@ src/
 ├── components/
 │   ├── ui/              # shadcn/ui primitives (button, dialog, input, label, textarea)
 │   ├── layout/          # Navigation (client), Footer
-│   └── shared/          # Section
+│   ├── motion/          # MotionController (reveals, in-page scrolling), PageTransition
+│   └── shared/          # Section, Horizon
 ├── features/            # One folder per page section (hero, about, projects, contact, ...)
 │   └── projects/        # components, data/projects.ts, types, utils
 ├── data/                # Profile, experience, skills, education, ecosystem, approach, navigation
 ├── types/               # Shared TypeScript types
 ├── lib/                 # cn() helper
 └── config/site.ts       # Site URL, title, description, OG image
-public/                  # CV, favicon, OG image, images/profile/
+public/                  # favicon, OG image, images/profile/
 ```
 
 ## Editing content
 
 All text lives in `src/data/` and `src/features/projects/data/projects.ts`.
 Components only handle layout. Keep every claim verifiable.
+
+The employer is deliberately not named. The CV download is hidden: to bring it
+back, put a cleaned PDF in `public/` and set `cv` in `src/data/profile.ts`.
 
 Full engineering case studies (overview with screenshot, problem and objectives,
 role, architecture diagram, data model, API decisions, challenges, testing and

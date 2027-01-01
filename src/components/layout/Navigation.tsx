@@ -124,9 +124,12 @@ export const Navigation = () => {
 
   return (
     <header
+      style={{ viewTransitionName: "site-header" }}
       className={cn(
-        "fixed inset-x-0 top-0 z-40 border-b bg-background/90 backdrop-blur-sm transition-colors duration-300",
-        scrolled || isOpen ? "border-border" : "border-transparent"
+        "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-200",
+        scrolled || isOpen
+          ? "border-border bg-background/95 backdrop-blur-sm"
+          : "border-transparent"
       )}
     >
       <a
@@ -176,7 +179,7 @@ export const Navigation = () => {
           <span
             ref={indicatorRef}
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-primary opacity-0 transition-[transform,width,opacity] duration-500 ease-out-expo"
+            className="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-primary opacity-0 transition-[transform,width,opacity] duration-300 ease-out-expo"
           />
         </ul>
 

@@ -1,36 +1,37 @@
 import type { TitledText } from "@/types/common.types";
 
+/** The path a request takes through a service, and what I check at each step. */
+export const requestPath: TitledText[] = [
+  { title: "Edge", text: "Validate input" },
+  { title: "Access", text: "Check identity and role" },
+  { title: "Service", text: "One job per module" },
+  { title: "Database", text: "Indexes from real queries" },
+  { title: "Providers", text: "Timeouts and traceable logs" },
+];
+
 export const approach: TitledText[] = [
   {
-    title: "Maintainable backend architecture",
-    text: "Clear module boundaries, services with one job, and code the next developer can change with confidence.",
+    title: "Maintainable architecture",
+    text: "Clear module boundaries, and code the next developer can change with confidence.",
   },
   {
-    title: "Reliable REST APIs",
-    text: "Predictable resource naming, consistent error responses, validation at the edge, and no breaking changes without a version.",
+    title: "Predictable REST APIs",
+    text: "Consistent naming and error responses, and no breaking changes without a version.",
   },
   {
-    title: "Secure authentication and authorization",
-    text: "JWT and session flows with Spring Security and NextAuth, least-privilege roles, and secrets kept out of source code.",
+    title: "Security by default",
+    text: "Least-privilege roles, and secrets kept out of source code.",
   },
   {
-    title: "Database design and optimisation",
-    text: "Schemas modelled around the domain, indexes chosen from real query patterns, and migrations that are safe to run in production.",
+    title: "Careful database changes",
+    text: "Schemas modelled around the domain, with migrations that are safe to run in production.",
   },
   {
-    title: "Third-party integration",
-    text: "Timeouts and clear failure handling on external calls, with logs detailed enough to trace a request across systems.",
+    title: "Failures planned for",
+    text: "External calls fail clearly, and logs can trace a request across systems.",
   },
   {
-    title: "Scalable full-stack applications",
-    text: "Typed contracts between frontend and backend, so a breaking change fails at build time rather than in front of users.",
-  },
-  {
-    title: "Containers and deployment",
-    text: "Docker Compose environments that mirror production, and repeatable deployments through CI/CD.",
-  },
-  {
-    title: "Continuous improvement",
-    text: "Documentation written while building, careful review, and fixing the root cause of an issue rather than only the symptom.",
+    title: "Repeatable delivery",
+    text: "Environments that mirror production, CI/CD deployments, and documentation written while building.",
   },
 ];

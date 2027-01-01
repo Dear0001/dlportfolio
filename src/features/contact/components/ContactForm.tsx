@@ -23,7 +23,7 @@ export const ContactForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-14 max-w-xl space-y-5 border-t pt-8">
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-5">
       <h3 className="font-semibold">Write a message</h3>
       <div className="space-y-2">
         <Label htmlFor="contact-name">Your name</Label>

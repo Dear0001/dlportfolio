@@ -1,15 +1,28 @@
 import type { LabelValue } from "@/types/common.types";
 
 // Keep every claim here verifiable: no invented metrics, users or features.
+// The employer is deliberately not named anywhere on the site.
 
-export const profile = {
+interface Profile {
+  name: string;
+  role: string;
+  headline: string;
+  email: string;
+  /**
+   * Path of a downloadable CV in `public/`, for example "/Phea-Dalen-CV.pdf".
+   * Unset hides every download link. Before setting it, make sure the PDF does
+   * not name the employer or include a home address or a referee's details.
+   */
+  cv?: string;
+  links: { github: string; linkedin: string };
+}
+
+export const profile: Profile = {
   name: "Phea Dalen",
-  roles: ["Backend Engineer"],
-  headline: "Building reliable backend systems and meaningful digital products.",
-  intro:
-    "I build digital banking services in Java and Spring Boot: backend APIs, payment and third-party integrations, and the databases behind them. I also work full-stack, designing and running my own web products.",
+  role: "Backend Engineer",
+  headline:
+    "Building reliable backend systems, payment integrations, and meaningful digital products.",
   email: "dalensophea34@gmail.com",
-  cv: "/Phea-Dalen-CV.pdf",
   links: {
     github: "https://github.com/Dear0001",
     linkedin: "https://www.linkedin.com/in/dalen-phea-390148260/",
@@ -17,14 +30,13 @@ export const profile = {
 };
 
 export const about: string[] = [
-  "I'm a backend developer at FTB Bank in the Digital Engineering Development department, where I build and maintain the services behind the bank's mobile banking and merchant applications. Most of my work is Java, Spring Boot and relational databases: integrating payment and third-party systems, and keeping services healthy from SIT through production.",
-  "I studied Information Technology Engineering at the Royal University of Phnom Penh and completed 1,469 hours of IT expert training at HRD Center, covering Java and Spring, modern web development, cloud and Linux, and Hyperledger Fabric.",
-  "Outside work I run DL Projects, a set of products I design, build, deploy and maintain myself. A typing trainer, a programming course platform and a developer toolbox are live today.",
+  "I'm a Backend Developer focused on building reliable, secure, and maintainable backend systems. My professional experience includes developing and maintaining digital financial services, designing RESTful APIs, integrating payment systems and third-party providers, and working with relational databases.",
+  "My primary technologies include Java, Spring Boot, PostgreSQL, and Oracle Database. I also have experience supporting applications across development, testing, user acceptance testing, and production environments.",
+  "Beyond my professional work, I independently design, develop, and maintain a collection of digital products under the DL Projects ecosystem. These projects allow me to explore full-stack development, system architecture, database design, deployment, and product engineering.",
+  "I believe good software engineering is not just about writing code. It's about building systems that are reliable, understandable, maintainable, and useful to real people.",
 ];
 
 export const quickFacts: LabelValue[] = [
-  { label: "Current role", value: "Backend Developer, FTB Bank" },
-  { label: "Focus", value: "Java, Spring Boot, PostgreSQL, Oracle" },
   { label: "Education", value: "IT Engineering, Royal University of Phnom Penh" },
   { label: "Training", value: "1,469 hours, HRD Center" },
   { label: "Location", value: "Phnom Penh, Cambodia" },

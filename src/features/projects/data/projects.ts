@@ -31,6 +31,14 @@ export const projects: Project[] = [
       "Designed the sync model, SQL migrations and account system",
       "Deployed and maintain the live site",
     ],
+    keyDecision:
+      "Progress works offline with no account. When it syncs, the higher score always wins.",
+    cover: {
+      src: "/images/projects/dltyping/khmer-lesson.png",
+      alt: "DL Typing Khmer lesson with live speed and accuracy above a Khmer passage",
+      width: 1440,
+      height: 900,
+    },
     stack: ["Next.js", "TypeScript", "React", "PostgreSQL", "Prisma", "Neon", "Vercel"],
   },
   {
@@ -58,6 +66,14 @@ export const projects: Project[] = [
       "Built the exercise grading and the sandboxed code runner",
       "Set up CI with integration, dependency-scan and end-to-end checks",
     ],
+    keyDecision:
+      "Student code never runs in the main API. It goes to a separate sandboxed runner.",
+    cover: {
+      src: "/images/projects/dlnova/home.png",
+      alt: "DLNova homepage with a Java code sample and its output",
+      width: 1440,
+      height: 900,
+    },
     stack: ["Next.js", "TypeScript", "Spring Boot", "Java", "PostgreSQL", "Flyway", "Docker", "Vercel", "Render"],
   },
   {
@@ -87,6 +103,14 @@ export const projects: Project[] = [
       "Added PWA support and Google authentication",
       "Set up CI and deployment on Vercel and Render",
     ],
+    keyDecision:
+      "Live Share is its own WebSocket service, because serverless functions cannot hold sockets open.",
+    cover: {
+      src: "/images/projects/dltools/home.png",
+      alt: "DLTools homepage with a tool search and an illustrated toolbox",
+      width: 1440,
+      height: 900,
+    },
     stack: ["Next.js", "TypeScript", "WebSocket", "PostgreSQL", "Prisma", "Neon", "Vercel", "Render"],
   },
   {
@@ -114,6 +138,14 @@ export const projects: Project[] = [
       "Built the role-based frontend for buyers, sellers and admins",
       "Built Docker images, backups with restore rehearsal, and monitoring",
     ],
+    keyDecision:
+      "Payments are verified with PayWay's API, never trusted from the callback.",
+    cover: {
+      src: "/images/projects/dlkroya/explore.png",
+      alt: "DLKroya menu page in Khmer with food categories, dishes and prices",
+      width: 1440,
+      height: 900,
+    },
     stack: ["Next.js", "TypeScript", "Spring Boot", "PostgreSQL", "Redis", "MinIO", "Docker", "Caddy"],
     note: "Built and tested; not deployed yet while payment setup with the bank is finalised.",
   },

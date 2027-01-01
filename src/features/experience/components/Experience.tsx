@@ -10,7 +10,7 @@ export const Experience = () => (
             {experience.title}
           </h3>
           <p className="mt-1 text-muted-foreground">
-            {experience.company}, {experience.department}
+            {experience.industry}
           </p>
         </div>
         <p className="text-sm text-muted-foreground sm:text-right">

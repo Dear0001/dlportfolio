@@ -57,6 +57,33 @@
     --sidebar-accent-foreground: 159 27% 10%;
     --sidebar-border: 130 7% 84%;
     --sidebar-ring: 160 51% 23%;
+
+    /* Horizon scene: morning haze over water */
+    --sky: 200 20% 84%;
+    --glow: 38 42% 90%;
+    --ridge: 185 16% 62%;
+    --water: 190 12% 84%;
+  }
+
+  /* The same palette after sunset. Anything inside picks it up by itself. */
+  .dusk {
+    --background: 165 32% 8%;
+    --foreground: 100 12% 93%;
+    --card: 163 24% 12%;
+    --card-foreground: 100 12% 93%;
+    --primary: 150 38% 70%;
+    --primary-foreground: 160 40% 8%;
+    --accent: 163 20% 17%;
+    --accent-foreground: 100 12% 93%;
+    --muted-foreground: 150 8% 69%;
+    --border: 160 14% 21%;
+    --input: 160 10% 42%;
+    --ring: 150 38% 70%;
+
+    --sky: 168 32% 9%;
+    --glow: 30 26% 25%;
+    --ridge: 170 30% 11%;
+    --water: 170 26% 13%;
   }
 }
 
@@ -114,6 +141,9 @@
 */
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 200ms;
+  --dur-reveal: 500ms; /* keep in step with MotionController */
+  --rise: 16px;
 }
 
 .reveal-ready
@@ -121,10 +151,10 @@
     [data-reveal-done]
   ) {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
+  transform: translate3d(0, var(--rise), 0);
   transition:
-    opacity 0.8s var(--ease-out-expo),
-    transform 0.8s var(--ease-out-expo);
+    opacity var(--dur-reveal) var(--ease-out-expo),
+    transform var(--dur-reveal) var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -140,7 +170,7 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, var(--rise), 0);
   }
   to {
     opacity: 1;
@@ -149,8 +179,70 @@
 }
 
 .animate-rise {
-  animation: rise-in 0.9s var(--ease-out-expo) both;
+  animation: rise-in var(--dur-reveal) var(--ease-out-expo) both;
   animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Shorter travel on phones. */
+@media (max-width: 767px) {
+  :root {
+    --rise: 8px;
+  }
+}
+
+/* Horizon light: one slow settle on arrival, then still. */
+@keyframes light-settle {
+  from {
+    transform: translate3d(-7%, 3%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.animate-light {
+  animation: light-settle 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+
+/* Page changes: the old page leaves quickly, the new one fades in (300ms). */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-fade 120ms ease-out reverse both;
+}
+
+::view-transition-new(.page) {
+  animation: page-fade 200ms ease-out 100ms both;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
 /* Sections receive focus after an in-page jump; the outline is noise there. */

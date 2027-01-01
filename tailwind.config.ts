@@ -114,10 +114,10 @@ export default {
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'overlay-in': 'overlay-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both',
-				'overlay-out': 'overlay-out 0.2s ease-in both',
-				'dialog-in': 'dialog-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
-				'dialog-out': 'dialog-out 0.2s ease-in both'
+				'overlay-in': 'overlay-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both',
+				'overlay-out': 'overlay-out 0.15s ease-in both',
+				'dialog-in': 'dialog-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both',
+				'dialog-out': 'dialog-out 0.15s ease-in both'
 			}
 		}
 	},

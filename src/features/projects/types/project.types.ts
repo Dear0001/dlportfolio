@@ -27,6 +27,10 @@ export type Project = {
   challenges?: { title: string; text: string }[];
   /** Engineering choices and the reason for each. */
   decisions?: { title: string; text: string }[];
+  /** Large homepage screenshot. Without one the project is shown as text. */
+  cover?: ProjectScreenshot;
+  /** The engineering decision worth knowing first. */
+  keyDecision?: string;
   screenshots?: ProjectScreenshot[];
   note?: string;
 };
