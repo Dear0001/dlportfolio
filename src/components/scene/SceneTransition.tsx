@@ -11,6 +11,9 @@ export const SceneTransition = ({ long, tone }: { long?: boolean; tone?: "light"
     aria-hidden="true"
     data-window
     data-tone={tone}
-    className={cn("h-[45svh]", long ? "lg:h-[150svh] motion-reduce:lg:h-[75svh]" : "lg:h-[75svh]")}
+    className={cn(
+      "h-[45svh]",
+      long ? "live:h-[120svh] lg:h-[150svh] motion-reduce:lg:h-[75svh]" : "live:h-[75svh] lg:h-[75svh]"
+    )}
   />
 );

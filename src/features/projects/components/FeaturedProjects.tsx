@@ -12,8 +12,8 @@ const team = projects.filter((p) => !ecosystem.products.includes(p.slug));
 */
 export const FeaturedProjects = () => (
   <section id="projects" aria-labelledby="projects-title">
-    <div data-stop="exhibition" className="shell flex min-h-[70svh] items-center py-24 lg:min-h-[100svh]">
-      <div className="shaded lg:w-[44%]">
+    <div data-stop="exhibition" className="shell flex min-h-[70svh] items-center py-24 live:min-h-[100svh] live:items-end live:pb-[9svh] lg:min-h-[100svh]">
+      <div data-reveal-stagger className="shaded lg:w-[44%]">
         <h2 id="projects-title" className="display text-[clamp(2.75rem,5.6vw,5.125rem)]">
           Featured projects
         </h2>
@@ -22,7 +22,7 @@ export const FeaturedProjects = () => (
     </div>
 
     {own.map((project, i) => (
-      <div key={project.slug} className="lg:mt-[10svh] motion-reduce:lg:mt-0">
+      <div key={project.slug} className="live:mt-[10svh] lg:mt-[10svh] motion-reduce:lg:mt-0">
         <ProjectScene project={project} mirrored={i % 2 === 1} />
       </div>
     ))}

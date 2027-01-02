@@ -10,7 +10,10 @@ const skyGradient = (look: SceneLook) => {
   return `linear-gradient(to top, ${stops.join(", ")})`;
 };
 
-/** The 2D version of one scene: server-rendered, and what phones always see. */
+/**
+ * The 2D version of one scene: server-rendered, and all there is without WebGL.
+ * HorizonStage moves it with the page through --through and --leaving.
+ */
 export const PaintedScene = ({ look }: { look: SceneLook }) => {
   const line = look.horizonY * 100;
   // How much of the water's own colour is left where it reflects the most.
@@ -20,7 +23,7 @@ export const PaintedScene = ({ look }: { look: SceneLook }) => {
   return (
     <>
       <div
-        className="absolute inset-x-0 top-0"
+        className="painted-sky absolute inset-x-0 top-0"
         style={{
           height: `${line}%`,
           background: `radial-gradient(42% 46% at ${sunX}% ${(sunY / line) * 100}%, ${look.sun}${Math.round(
@@ -33,7 +36,7 @@ export const PaintedScene = ({ look }: { look: SceneLook }) => {
       <svg
         viewBox="0 0 1440 60"
         preserveAspectRatio="xMidYMax slice"
-        className="absolute inset-x-0 h-[7%] w-full"
+        className="painted-land absolute inset-x-0 h-[7%] w-full"
         style={{ bottom: `${100 - line}%` }}
       >
         <path
@@ -68,12 +71,15 @@ export const PaintedHall = ({ name }: { name: keyof typeof halls }) => {
   const line = scenes[name].horizonY * 100;
   const frames = halls[name].map((tone, i) => ({ side: 14 - i * 3.5, top: 14 - i * 3.5, tone }));
   return (
-    <div className="absolute inset-0 [--k:0.28] lg:[--k:1]">
+    <div className="painted-hall absolute inset-0 [--k:0.28] lg:[--k:1]">
       {frames.map(({ side, top, tone }, i) => (
         <div
           key={tone}
           className="absolute inset-0"
           style={{
+            // The nearest frame is the last, and passes first.
+            scale: `calc(1 + var(--leaving, 0) * ${0.5 + i * 0.45} + var(--through, 0) * ${0.03 + i * 0.03})`,
+            transformOrigin: `50% ${line}%`,
             borderStyle: "solid",
             borderColor: tone,
             borderWidth: `${top}lvh calc(${side}vw * var(--k)) 0`,

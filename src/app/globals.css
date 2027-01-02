@@ -138,7 +138,7 @@
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 200ms;
-  --dur-reveal: 500ms; /* keep in step with MotionController */
+  --dur-reveal: 700ms; /* keep in step with MotionController */
   --rise: 16px;
 }
 
@@ -162,6 +162,49 @@
   transform: none;
 }
 
+/* Pictures open upwards from the waterline instead. */
+.reveal-ready [data-reveal="picture"]:not([data-reveal-done]) {
+  clip-path: inset(100% 0 0 0);
+  transition-property: opacity, transform, clip-path;
+}
+
+.reveal-ready [data-reveal="picture"][data-revealed]:not([data-reveal-done]) {
+  clip-path: inset(0);
+}
+
+/* Details on request: what opens arrives like everything else. */
+.more[open] > :not(summary) {
+  animation: rise-in 450ms var(--ease-out-expo) both;
+}
+
+/*
+  The painted world. The land comes nearer and the built places open up and pass
+  as the page moves through them; HorizonStage sets both values.
+*/
+.painted-land {
+  transform-origin: 50% 100%;
+  scale: calc(1 + var(--through, 0) * 0.35 + var(--leaving, 0) * 0.5);
+}
+
+.painted-sky {
+  transform-origin: 50% 100%;
+  scale: calc(1 + var(--through, 0) * 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painted-sky,
+  .painted-land,
+  .painted-hall > * {
+    scale: 1 !important;
+  }
+}
+
+/* The same pale stone the pictures stand in where the bay is 3D. */
+.stood {
+  border: clamp(5px, 1.4vw, 10px) solid;
+  border-color: #dedbd1 #c6c4ba #b3b2a8 #e6e3da;
+}
+
 /* Hero entrance: pure CSS so it plays on first paint, before hydration. */
 @keyframes rise-in {
   from {
@@ -179,10 +222,10 @@
   animation-delay: var(--rise-delay, 0ms);
 }
 
-/* Shorter travel on phones. */
-@media (max-width: 767px) {
+/* A small screen scrolls further with each flick, so things travel further. */
+@media (max-width: 1023px) {
   :root {
-    --rise: 8px;
+    --rise: 28px;
   }
 }
 
@@ -206,47 +249,81 @@
 }
 
 /* In the 3D bay the pictures are drawn there, and each button lies over its own. */
-@media (min-width: 1024px) {
-  [data-world-live] [data-picture] {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: var(--w, 0);
-    height: var(--h, 0);
-    translate: var(--x, -100vw) var(--y, 0);
-  }
+[data-world-live] [data-picture] {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  margin: 0;
+  translate: var(--x, -100vw) var(--y, 0);
+}
 
-  [data-world-live] [data-picture] > div {
-    opacity: 0;
-  }
+/* Wins over a reveal still waiting to run; the reader only ever sees one. */
+[data-world-live] [data-picture] > div {
+  opacity: 0 !important;
+}
 
-  [data-world-live] [data-picture][data-away] {
-    pointer-events: none;
-    translate: -100vw 0;
-  }
+[data-world-live] [data-picture][data-away] {
+  pointer-events: none;
+  translate: -100vw 0;
+}
 
-  [data-world-live] :has(> [data-picture]) {
-    background: none;
-  }
+[data-world-live] :has(> [data-picture]) {
+  background: none;
 }
 
 /* Shade behind words that stand in front of lights. */
-@media (min-width: 1024px) {
-  .shaded {
-    position: relative;
-    isolation: isolate;
+.shaded,
+.banded {
+  position: relative;
+  isolation: isolate;
+}
+
+.shaded::before,
+.banded::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+/* One column: a band across the whole screen, fading out above and below. */
+@media (max-width: 1023px) {
+  [data-world-live] :is(.shaded, .banded)::before {
+    inset: -4.5rem -3rem;
+    background: linear-gradient(transparent, hsl(var(--background) / 0.78) 5rem calc(100% - 5rem), transparent);
   }
 
+  /* Close above and below the stage, so these stay off it. */
+  [data-world-live] .banded::before {
+    inset-block: -1.75rem;
+    background: linear-gradient(transparent, hsl(var(--background) / 0.7) 2rem calc(100% - 2rem), transparent);
+  }
+
+  /* The name's reflection runs under the opening words. */
+  [data-world-live] [data-opening-words] {
+    background: linear-gradient(transparent, rgb(6 9 13 / 0.62) 3.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
   .shaded::before {
-    content: "";
-    position: absolute;
     inset: -7rem -9rem;
-    z-index: -1;
     background: radial-gradient(closest-side, hsl(var(--background) / 0.82) 35%, transparent);
   }
 }
 
-.room .shaded::before {
+/* A room without 3D is its project's colour, coming up out of the dark hall and
+   going back into it, so no room ends in a hard edge. */
+article.room {
+  background: linear-gradient(
+    transparent,
+    hsl(var(--background)) min(9rem, 20%) calc(100% - min(9rem, 20%)),
+    transparent
+  );
+}
+
+html:not([data-world-live]) .room .shaded::before {
   background: none;
 }
 
@@ -255,16 +332,24 @@
   background: none;
 }
 
-/* The next room is straight behind the words, so they need more shade here. */
-[data-world-live] .room .shaded::before {
-  inset: -4rem -9rem;
-  background: radial-gradient(closest-side, hsl(var(--background) / 0.95) 62%, transparent);
+@media (min-width: 1024px) {
+  /* The next room is straight behind the words, so they need more shade here. */
+  [data-world-live] .room .shaded::before {
+    inset: -4rem -9rem;
+    background: radial-gradient(closest-side, hsl(var(--background) / 0.95) 62%, transparent);
+  }
+
+  /* Out on the terrace it is sunlight that clears a space for them. */
+  [data-world-live] .room .shaded.sunlit::before {
+    inset: -9rem -16rem;
+    background: radial-gradient(closest-side, hsl(36 80% 92% / 0.88) 20%, hsl(36 80% 90% / 0.55) 60%, transparent);
+  }
 }
 
-/* Out on the terrace it is sunlight that clears a space for them. */
-[data-world-live] .room .shaded.sunlit::before {
-  inset: -9rem -16rem;
-  background: radial-gradient(closest-side, hsl(36 80% 92% / 0.88) 20%, hsl(36 80% 90% / 0.55) 60%, transparent);
+@media (max-width: 1023px) {
+  [data-world-live] .room .shaded.sunlit::before {
+    background: linear-gradient(transparent, hsl(36 80% 92% / 0.8) 5rem calc(100% - 5rem), transparent);
+  }
 }
 
 /* Scrolling fades the opening words, unless something in them has focus. */
@@ -461,6 +546,14 @@
       text-align: center;
       white-space: nowrap;
       word-spacing: 0.14em;
+    }
+  }
+
+  /* A phone on its side has the width for one line and no height for two. */
+  @media (max-width: 1023px) and (orientation: landscape) {
+    .hero-name {
+      font-size: min(11.5vw, 30vh);
+      white-space: nowrap;
     }
   }
 

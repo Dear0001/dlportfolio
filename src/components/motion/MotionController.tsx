@@ -8,7 +8,8 @@ import { smoothScrollTo } from "@/lib/smoothScroll";
   One place for page-wide motion, so sections can stay server components and
   opt in with plain attributes:
 
-    data-reveal           the element fades and rises in when scrolled to
+    data-reveal           the element fades and rises in when scrolled to;
+                          "picture" opens it up from its lower edge as well
     data-reveal-stagger   each direct child reveals on its own; children that
                           arrive together are staggered
 
@@ -21,7 +22,7 @@ const TARGETS =
 const STAGGER_MS = 60;
 const MAX_STAGGER_MS = 180;
 /** Matches --dur-reveal in globals.css. */
-const DURATION_MS = 500;
+const DURATION_MS = 700;
 
 function useScrollReveal(pathname: string) {
   // Layout effect: it must run before the new page paints, or content in

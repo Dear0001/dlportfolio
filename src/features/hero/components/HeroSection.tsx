@@ -11,7 +11,8 @@ const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
   The name stands where a dark hall opens to the sea, and everything else sits
   on the still water at the foot of the screen. It is
   readable on the first paint. Where the 3D world runs, letters with the same
-  outlines take this heading's place, and the camera sails between them.
+  outlines take this heading's place, and the camera sails between them. On a
+  narrow screen the name is on two lines, and its letters part to let it by.
 */
 export const HeroSection = () => (
   <section

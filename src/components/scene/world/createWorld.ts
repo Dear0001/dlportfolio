@@ -27,7 +27,9 @@ import {
   CAMERA_HEIGHT,
   FIELD_OF_VIEW,
   NAME_DISTANCE,
+  STACKED_BELOW,
   sceneNames,
+  stackedAim,
   scenes,
   stopIndex,
   stops,
@@ -53,6 +55,7 @@ import {
   terraceFragment,
   worldVertex,
 } from "../shaders";
+import { createAtmosphere } from "./atmosphere";
 import { createBoat, LANTERN } from "./boat";
 import { createChamber } from "./chamber";
 import { BACK, createGallery, FRONT, rooms } from "./gallery";
@@ -94,6 +97,8 @@ const CLIFF = stopIndex("about-end") + 0.65;
 /** And again on the way out to the gallery, which stands where the bay was. */
 const GALLERY = stopIndex("quiet-end") + 0.78;
 
+const ARRIVAL = stopIndex("arrival");
+
 /** The terrace comes into view through the last doorway. */
 const TERRACE = stopIndex("ownership-web") + 0.5;
 
@@ -127,6 +132,9 @@ const follow = (value: number, target: number, rate: number, delta: number) =>
 const pixelAtName = (height: number) =>
   (2 * NAME_DISTANCE * Math.tan((FIELD_OF_VIEW * Math.PI) / 360)) / height;
 
+/** Half of what the camera sees across, for each unit ahead and of aspect. */
+const SPREAD = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+
 /** How far in the opening has brought the camera: through the name halfway. */
 const travelled = (progress: number) => 140 * progress + 120 * progress * progress;
 
@@ -141,9 +149,11 @@ interface Frame {
 
 /**
  * The sea and everything on it. Plain Three.js, kept apart from React: the
- * canvas component only feeds it frames, sizes and the pointer.
+ * canvas component only feeds it frames, sizes and the pointer. `lite` is the
+ * same place for phones and tablets: coarser rock, shorter shaders and a
+ * smaller reflection.
  */
-export function createWorld() {
+export function createWorld({ lite = false } = {}) {
   const look = looks[0];
   const noise = createNoise();
   const mirror = new WebGLRenderTarget(4, 4);
@@ -204,7 +214,7 @@ export function createWorld() {
     }),
     sea: new ShaderMaterial({ uniforms: u, vertexShader: worldVertex, fragmentShader: seaFragment }),
     far: new ShaderMaterial({ uniforms: u, vertexShader: worldVertex, fragmentShader: landFragment }),
-    letters: solid(0.3, 0.1, 0.4),
+    letters: solid(0.42, 0.1, 1.1),
     rock: solid(0.85, 0.55, 0.1, 1),
     hills: solid(0.8, 1.1, 0.05, 1.6),
     plinth: solid(1.5, 0.08, 0.1, 0, 1),
@@ -229,6 +239,7 @@ export function createWorld() {
       depthWrite: false,
     }),
   };
+  if (lite) for (const material of Object.values(materials)) material.defines.LITE = "";
   const glow = (uCool = 0) =>
     new ShaderMaterial({
       uniforms: { uPower: { value: 1 }, uCool: { value: uCool } },
@@ -243,7 +254,7 @@ export function createWorld() {
 
   const root = new Group();
   const geometries = {
-    sky: new SphereGeometry(3500, 48, 32),
+    sky: new SphereGeometry(3500, lite ? 32 : 48, lite ? 20 : 32),
     sea: new PlaneGeometry(9000, 4000),
     mist: new PlaneGeometry(700, 14),
     glow: new PlaneGeometry(1, 1),
@@ -264,13 +275,13 @@ export function createWorld() {
   beacon.scale.setScalar(44);
   for (const lamp of [lantern, beacon]) lamp.layers.enable(1);
 
-  const land = createLand(materials.far, materials.rock, materials.hills, materials.built, beacon);
+  const land = createLand(materials.far, materials.rock, materials.hills, materials.built, beacon, lite ? 0.55 : 1);
   const letters = createNameLetters(materials.letters);
   letters.group.position.z = -NAME_DISTANCE;
   const boat = createBoat(materials.wood);
   const lampLight = glow();
   const hall = createHall(materials.hall, lampLight);
-  const pictures = createPictures(u, materials.plinth, materials.gallery);
+  const pictures = createPictures(u, materials.plinth, materials.rock, materials.gallery);
   const gallery = createGallery(u, { built: materials.gallery, depth: materials.depth, lamp: lampLight });
   const packet = glow(1);
   const chamber = createChamber(u, {
@@ -280,9 +291,10 @@ export function createWorld() {
     faint: materials.faint,
     hills: materials.hills,
     packet,
-  });
+  }, lite ? 0.55 : 1);
   const terrace = createTerrace(materials.terrace, materials.depth);
-  root.add(land.group, hall.group, terrace.group, chamber.group, gallery.group, pictures.group, letters.group, boat.group, lantern);
+  const air = createAtmosphere(u, { glow: lampLight, stone: materials.terrace }, lite);
+  root.add(air.group, land.group, hall.group, terrace.group, chamber.group, gallery.group, pictures.group, letters.group, boat.group, lantern);
 
   for (const z of [-140, -290]) {
     const bank = new Mesh(geometries.mist, materials.mist);
@@ -306,6 +318,9 @@ export function createWorld() {
   /** The way between the pair of pictures. */
   let aisle = 0;
   let boatX: number | null = null;
+  /** One column of words, so the camera centres each thing above them. */
+  let stacked = false;
+  let aspect = 1;
 
   /** Blend two neighbouring scenes into the shared uniforms. */
   const applyTime = (time: number) => {
@@ -326,8 +341,9 @@ export function createWorld() {
     u.uCloudAmount.value = mix(a.cloudAmount, b.cloudAmount, t);
     u.uStars.value = mix(a.stars, b.stars, t);
     // The sun comes up over the first few seconds of a visit.
-    u.uSunAmount.value = mix(a.sunAmount, b.sunAmount, t) * mix(0.6, 1, ramp(0.5, 5, elapsed));
-    return mix(a.horizonY, b.horizonY, t);
+    u.uSunAmount.value = mix(a.sunAmount, b.sunAmount, t) * mix(0.45, 1, ramp(0.5, 5, elapsed));
+    const line = (look: Pick<SceneLook, "horizonY" | "stackedHorizonY">) => (stacked && look.stackedHorizonY) || look.horizonY;
+    return mix(line(a), line(b), t);
   };
 
   /** Where the chapters after the entrance put the camera. */
@@ -340,14 +356,15 @@ export function createWorld() {
     const e = mix(t, ramp(0, 1, t), 0.7);
     let x = mix(a.x, b.x, e);
     // Steers clear of the first picture, then between the next two.
-    if (a.name === "picture") x = mix(-6.5 * Math.sin(Math.PI * ramp(0, 0.8, t)), aisle, ramp(0.5, 1, t));
+    if (a.name === "picture") x = mix((stacked ? -9 : -6.5) * Math.sin(Math.PI * ramp(0, 0.8, t)), aisle, ramp(0.5, 1, t));
     if (a.name === "pair") x = aisle * (1 - ramp(0.55, 1, t));
     let fog = mix(a.fog, b.fog, e);
     if (a.name === "about-end") fog += 0.04 * ramp(0.25, 0.62, t) * (1 - ramp(0.68, 1, t));
     if (a.name === "quiet-end") {
       fog = a.fog * (1 - ramp(0, 0.28, t)) + 0.0016 + 0.05 * ramp(0.5, 0.74, t) * (1 - ramp(0.82, 1, t));
     }
-    return { x, y: mix(a.y, b.y, e), z: mix(a.z, b.z, e), fog };
+    const aim = stacked ? mix(stackedAim[a.name] ?? 0, stackedAim[b.name] ?? 0, e) : 0;
+    return { x, y: mix(a.y, b.y, e), z: mix(a.z, b.z, e), fog, aim };
   };
 
   const moveCamera = (camera: PerspectiveCamera, at: number, delta: number) => {
@@ -367,7 +384,12 @@ export function createWorld() {
       at < 1 ? -travelled(at) : chapter.z
     );
     camera.rotation.set(0, 0, 0);
+    // Looking aside by shifting the picture keeps every upright upright.
+    return (chapter.aim * ramp(0.5, 1, at)) / (2 * SPREAD * aspect);
   };
+
+  /** Everything beside the camera's path comes closer in on a narrow screen. */
+  const narrowly = (x: number) => (stacked ? x * Math.min(1, 0.25 + aspect * 0.45) : x);
 
   const moveBoat = (at: number, delta: number) => {
     const p = Math.min(at, 1);
@@ -375,7 +397,13 @@ export function createWorld() {
     const z = (at < 1 ? -travelled(at) : chapter.z) - 47 - 62 * p;
     const toName = Math.abs(z + NAME_DISTANCE);
     const beside = ramp(6, 50, toName);
-    const target = mix(gapX + (z > -NAME_DISTANCE ? 0.5 : 16) * beside, chapter.x * (1 - ramp(5.3, 6, at)) + 20 * (1 - ramp(1.4, 2, at)) - 30 * ramp(3.2, 3.9, at) * (1 - ramp(5.3, 6, at)), ramp(0.6, 1, p));
+    const target = mix(
+      gapX + (z > -NAME_DISTANCE ? 0.5 : narrowly(16)) * beside,
+      chapter.x * (1 - ramp(5.3, 6, at)) +
+        narrowly(20) * (1 - ramp(1.4, 2, at)) -
+        narrowly(30) * ramp(3.2, 3.9, at) * (1 - ramp(5.3, 6, at)),
+      ramp(0.6, 1, p)
+    );
     const x = boatX === null ? target : follow(boatX, target, 3, delta);
     const turn = boatX === null || delta === 0 ? 0 : (x - boatX) / delta;
     boatX = x;
@@ -410,7 +438,9 @@ export function createWorld() {
       gapX = span.gap;
       land.arrange(span);
       const middle = (span.left + span.right) / 2;
-      hall.build(middle, ((span.right - span.left) / 2) * 1.1);
+      const reach = ((span.right - span.left) / 2) * (stacked ? 1 : 1.1);
+      hall.build(middle, reach);
+      air.fill(reach);
       u.uMouth.value.x = middle;
     },
 
@@ -424,12 +454,13 @@ export function createWorld() {
     },
 
     resize(width: number, height: number, pixelRatio: number) {
-      gallery.arrange(width / height);
-      aisle = pictures.arrange(width / height, stops);
-      mirror.setSize(
-        Math.max(4, Math.round(width * pixelRatio * 0.5)),
-        Math.max(4, Math.round(height * pixelRatio * 0.5))
-      );
+      aspect = width / height;
+      stacked = width < STACKED_BELOW;
+      land.gather(stacked);
+      gallery.arrange(aspect, stacked);
+      aisle = pictures.arrange(aspect, stacked, stops);
+      const share = pixelRatio * (lite ? 0.36 : 0.5);
+      mirror.setSize(Math.max(4, Math.round(width * share)), Math.max(4, Math.round(height * share)));
     },
 
     update({ gl, scene, camera, width, height, delta }: Frame) {
@@ -453,7 +484,8 @@ export function createWorld() {
 
       // Wheels move in steps; the camera should not.
       progress = progress === null ? route.current : follow(progress, route.current, 7, step);
-      moveCamera(camera, progress, step);
+      const aside = moveCamera(camera, progress, step);
+      letters.open(ramp(0.05, 0.3, progress));
       moveBoat(progress, step);
       sky.position.set(camera.position.x, 0, camera.position.z);
       sea.position.set(camera.position.x, 0, camera.position.z - 1900);
@@ -462,6 +494,14 @@ export function createWorld() {
       chamber.group.visible = progress > CLIFF && progress < GALLERY;
       gallery.group.visible = progress > GALLERY;
       terrace.group.visible = progress > TERRACE;
+      air.update(
+        elapsed,
+        camera.position.z,
+        hall.group.visible,
+        progress < 2.6 || progress > ARRIVAL - 1,
+        ramp(ARRIVAL - 1.6, ARRIVAL + 0.5, progress),
+        aspect
+      );
       if (gallery.group.visible) gallery.update(progress, elapsed);
       // The bay goes with the camera, so there is land beyond the gallery too.
       land.group.position.z = gallery.group.visible ? BACK + 20 : 0;
@@ -475,7 +515,7 @@ export function createWorld() {
 
       // Shift the picture instead of tilting the camera: the horizon stays
       // perfectly level and lands on an exact line the layout can use.
-      camera.setViewOffset(width, height, 0, (0.5 - horizonY) * height, width, height);
+      camera.setViewOffset(width, height, aside * width, (0.5 - horizonY) * height, width, height);
       camera.updateMatrixWorld();
 
       // The same view from below the surface is what the water reflects.
@@ -489,7 +529,7 @@ export function createWorld() {
       mirrorCamera.far = camera.far;
       mirrorCamera.aspect = width / height;
       // Turned over, so there is as much above the line as the water needs.
-      mirrorCamera.setViewOffset(width, height, 0, (horizonY - 0.5) * height, width, height);
+      mirrorCamera.setViewOffset(width, height, aside * width, (horizonY - 0.5) * height, width, height);
       u.uMirrorMatrix.value
         .copy(toTexture)
         .multiply(mirrorCamera.projectionMatrix)
@@ -509,6 +549,7 @@ export function createWorld() {
       chamber.dispose();
       gallery.dispose();
       terrace.dispose();
+      air.dispose();
       packet.dispose();
       lampLight.dispose();
       Object.values(geometries).forEach((geometry) => geometry.dispose());

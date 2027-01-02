@@ -64,7 +64,7 @@ export default function HomePage() {
         </noscript>
         <HorizonStage />
         <Navigation startsDark />
-        <main id="main">
+        <main id="main" className="overflow-x-clip">
           <div data-chapter="entrance">
             <CinematicScene scene="entrance" tone="dark">
               <HeroSection />
@@ -81,7 +81,7 @@ export default function HomePage() {
           <div data-chapter="engineering">
             <CinematicScene scene="engineering" tone="dark">
               {/* Room to sail in under the cliff before the words begin. */}
-              <div aria-hidden="true" className="hidden h-[60svh] lg:block motion-reduce:lg:hidden" />
+              <div aria-hidden="true" className="hidden h-[60svh] live:block lg:block motion-reduce:lg:hidden" />
               <Experience />
               {/* The mist closes in again for the parts that are mostly reading. */}
               <div className="bg-[linear-gradient(transparent,hsl(var(--background)/0.72)_30svh,hsl(var(--background)/0.72)_calc(100%-30svh),transparent)]">

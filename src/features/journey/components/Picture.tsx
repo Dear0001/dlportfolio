@@ -28,9 +28,10 @@ export const Picture = ({ name, photo, sizes, className, imageClassName }: Pictu
 
   return (
     <Dialog>
-      <div className={className}>
-        <DialogTrigger data-picture={name} onFocus={comeUp} className="group block w-full cursor-zoom-in text-left">
-          <ImageFrame photo image={photo} sizes={sizes} className="h-full" imageClassName={imageClassName} />
+      {/* Keeps its room in the page when the picture itself is out in the bay. */}
+      <div className={className} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+        <DialogTrigger data-picture={name} onFocus={comeUp} className="group block h-full w-full cursor-zoom-in text-left">
+          <ImageFrame photo reveal image={photo} sizes={sizes} className="h-full" imageClassName={imageClassName} />
           <span className="sr-only">Enlarge</span>
         </DialogTrigger>
       </div>

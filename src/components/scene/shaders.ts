@@ -19,6 +19,9 @@ const air = /* glsl */ `
   }
 
   float fbm(vec2 p, int octaves) {
+    #ifdef LITE
+      octaves = min(octaves, 3);
+    #endif
     float v = 0.0, a = 0.5;
     for (int i = 0; i < octaves; i++) {
       v += a * noise(p);
@@ -129,7 +132,12 @@ export const seaFragment = /* glsl */ `
     vec2 g = vec2(0.0);
     vec2 dir = vec2(0.28, 0.96);
     float f = 0.22, a = 0.34;
-    for (int i = 0; i < 6; i++) {
+    #ifdef LITE
+      const int trains = 4;
+    #else
+      const int trains = 6;
+    #endif
+    for (int i = 0; i < trains; i++) {
       float phase = dot(dir, p) * f + uTime * sqrt(f) * 1.25 + noise(p * f * 0.45) * 5.0;
       g += dir * cos(phase) * a;
       dir = mat2(0.62, 0.78, -0.78, 0.62) * dir;
@@ -161,11 +169,15 @@ export const seaFragment = /* glsl */ `
     vec4 m = uMirrorMatrix * vec4(vWorld, 1.0);
     vec2 uv = m.xy / m.w;
     vec2 ripple = g * vec2(0.1, 0.3);
-    vec4 mirrored = (
-      texture2D(uMirror, uv + ripple * 0.4) +
-      texture2D(uMirror, uv + ripple) +
-      texture2D(uMirror, uv + ripple * 1.8)
-    ) / 3.0;
+    #ifdef LITE
+      vec4 mirrored = (texture2D(uMirror, uv + ripple * 0.5) + texture2D(uMirror, uv + ripple * 1.5)) / 2.0;
+    #else
+      vec4 mirrored = (
+        texture2D(uMirror, uv + ripple * 0.4) +
+        texture2D(uMirror, uv + ripple) +
+        texture2D(uMirror, uv + ripple * 1.8)
+      ) / 3.0;
+    #endif
 
     vec3 sky = skyBase(r) + uSun * uSunAmount * pow(max(dot(r, uSunDir), 0.0), 380.0) * 0.6;
     vec3 c = mix(uSea, sky * (1.0 - mirrored.a) + mirrored.rgb, fresnel * uReflect);
@@ -461,21 +473,38 @@ export const pictureVertex = /* glsl */ `
   }
 `;
 
-/** A picture in its own colours, with only the air of the bay in front of it. */
+/** A picture under the same light as whatever it stands in. */
 export const pictureFragment = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorld;
   uniform sampler2D uMap;
   uniform vec3 uPaper;
-  uniform float uLoaded, uHover, uDaylight;
+  uniform vec2 uSize;
+  uniform float uLoaded, uHover, uDaylight, uStood;
   ${air}
   void main() {
     if (vWorld.y < 0.0) discard;
     // Leans in a little when pointed at.
     vec2 uv = (vUv - 0.5) * (1.0 - 0.035 * uHover) + 0.5;
-    vec3 c = mix(uPaper, texture2D(uMap, uv).rgb, uLoaded) * 0.97;
+    vec3 c = mix(uPaper, texture2D(uMap, vec2(uv.x, 1.0 - uv.y)).rgb, uLoaded) * 0.97;
     c *= mix(vec3(1.0), uHorizon, uDaylight);
-    gl_FragColor = vec4(mist(c, distance(cameraPosition, vWorld) * 0.5), 1.0);
+
+    if (uStood > 0.5) {
+      // The surround throws a shadow in from the top and the side away from the sun.
+      vec2 in1 = vUv * uSize;
+      vec2 in2 = (1.0 - vUv) * uSize;
+      float shade = exp(-in2.y * 1.5) * 0.5 + exp(-in1.x * 1.8) * 0.34 + exp(-in2.x * 3.0) * 0.16 + exp(-in1.y * 3.0) * 0.16;
+      c *= 1.0 - min(shade, 0.62);
+      // Bay light: warmer on the lit side, the colour of the sky on the other.
+      c *= mix(vec3(0.9, 0.95, 0.98), vec3(1.05, 1.02, 0.96), clamp(1.0 - vUv.x + (vUv.y - 0.5) * 0.4, 0.0, 1.0));
+      // Light thrown up off the moving water.
+      vec2 p = vWorld.xy * vec2(0.5, 0.9);
+      float wave = noise(p + vec2(uTime * 0.35, -uTime * 0.2)) + noise(p * 1.7 - vec2(uTime * 0.28, uTime * 0.16));
+      c += uHorizon * smoothstep(0.3, 0.0, abs(wave - 1.0)) * exp(-in1.y / 1.6) * 0.09;
+      // Mist lying on the water reaches its foot.
+      c = mix(c, uHorizon, exp(-in1.y / 1.3) * 0.3);
+    }
+    gl_FragColor = vec4(mist(c, distance(cameraPosition, vWorld) * mix(0.5, 0.8, uStood)), 1.0);
   }
 `;
 
@@ -502,5 +531,29 @@ export const glowFragment = /* glsl */ `
     vec3 halo = mix(vec3(1.0, 0.52, 0.2), vec3(0.28, 0.58, 0.9), uCool);
     vec3 core = mix(vec3(1.0, 0.9, 0.7), vec3(0.85, 0.95, 1.0), uCool);
     gl_FragColor = vec4(mix(halo, core, smoothstep(0.15, 0.0, d)) * light * uPower * fade, 0.0);
+  }
+`;
+
+/** A paper lantern in the air: a lit body with a soft halo round it. */
+export const lanternFragment = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    // Wider at the top than at the open end, where the flame is.
+    vec2 p = vUv * vec2(3.6, 3.0);
+    float half1 = 0.62 + 0.12 * p.y;
+    float body = smoothstep(half1, half1 - 0.12, abs(p.x)) * smoothstep(0.95, 0.82, abs(p.y));
+    float flame = exp(-length(p - vec2(0.0, -0.6)) * 1.3);
+    vec3 paper = mix(vec3(0.9, 0.4, 0.16), vec3(1.0, 0.9, 0.62), flame);
+    float d = length(vUv);
+    vec3 halo = vec3(1.0, 0.56, 0.24) * exp(-d * 5.0) * smoothstep(1.0, 0.3, d) * 0.5;
+    gl_FragColor = vec4(mix(halo, paper, body), body);
+  }
+`;
+
+/** Birds: a shape against the light, and nothing else. */
+export const birdFragment = /* glsl */ `
+  uniform vec3 uZenith;
+  void main() {
+    gl_FragColor = vec4(uZenith * 0.42, 1.0);
   }
 `;

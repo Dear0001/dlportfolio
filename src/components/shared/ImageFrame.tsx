@@ -13,16 +13,19 @@ interface ImageFrameProps {
   sizes: string;
   /** Photographs get a higher quality than interface screenshots. */
   photo?: boolean;
+  /** Opens up from the waterline when scrolled to. */
+  reveal?: boolean;
   className?: string;
   imageClassName?: string;
 }
 
 /** A picture with its edges and shadow. Used for photographs and screenshots. */
-export const ImageFrame = ({ image, sizes, photo, className, imageClassName }: ImageFrameProps) => (
+export const ImageFrame = ({ image, sizes, photo, reveal, className, imageClassName }: ImageFrameProps) => (
   <div
+    data-reveal={reveal ? "picture" : undefined}
     className={cn(
       "overflow-hidden shadow-[0_40px_80px_-40px_rgb(5_15_20/0.55)]",
-      photo ? "rounded-[2px]" : "rounded-lg",
+      photo ? "stood rounded-[2px]" : "rounded-lg",
       className
     )}
   >

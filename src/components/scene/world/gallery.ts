@@ -44,13 +44,25 @@ const STAGE_WIDTH = 25;
 const tan = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
 
 /** Where a room's stage stands for this shape of screen. */
-export function stageFrame(name: string, aspect: number) {
+export function stageFrame(name: string, aspect: number, stacked: boolean) {
   const stop = stops[stopIndex(name)];
+  if (stacked) {
+    // In the middle, as wide as the screen, with the words above and below.
+    const across = 2 * tan * aspect * DISTANCE;
+    return { x: stop.x, z: stop.z - DISTANCE, scale: Math.min(0.72, (across * 0.8) / STAGE_WIDTH) };
+  }
   const side = rooms.findIndex((room) => room.name === name) % 2 ? -1 : 1;
   const half = tan * aspect * DISTANCE;
   const scale = Math.min(1, (half * 0.98) / STAGE_WIDTH);
   return { x: stop.x + side * half * 0.48, z: stop.z - DISTANCE, scale };
 }
+
+/** On narrow screens a stage comes up out of the water as its room is reached. */
+export const stageSink = (at: number, route: number, stacked: boolean) => {
+  if (!stacked) return 0;
+  const t = Math.min(1, Math.max(0, (route - at + 0.95) / 0.65));
+  return -16 * (1 - t * t * (3 - 2 * t));
+};
 
 interface Screen {
   room: RoomName;
@@ -298,6 +310,7 @@ export function createGallery(shared: Record<string, IUniform>, materials: Galle
   stageOf("dlkroya").add(lanterns);
 
   let lettered = false;
+  let narrow = false;
 
   return {
     group,
@@ -316,16 +329,20 @@ export function createGallery(shared: Record<string, IUniform>, materials: Galle
       tools.forEach(({ name, tool }) => write({ name, x: 0, y: 0, z: 1.32, width: 7.6 }, tool));
     },
 
-    arrange(aspect: number) {
+    arrange(aspect: number, stacked: boolean) {
+      narrow = stacked;
       for (const { name, stage } of stages) {
-        const { x, z, scale } = stageFrame(name, aspect);
+        const { x, z, scale } = stageFrame(name, aspect, stacked);
         stage.position.set(x, 0, z);
         stage.scale.setScalar(scale);
       }
     },
 
     update(route: number, elapsed: number) {
-      for (const { at, stage } of stages) stage.visible = route > at - 2.2 && route < at + 0.95;
+      for (const { at, stage } of stages) {
+        stage.visible = route > at - 2.2 && route < at + 0.95;
+        stage.position.y = stageSink(at, route, narrow);
+      }
 
       if (stageOf("dltyping").visible) {
         let n = 0;

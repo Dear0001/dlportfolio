@@ -106,8 +106,8 @@ type Cluster = keyof typeof clusters;
 const TOWER_BASE = 20.5;
 
 /** `peak` is how soon the sides close in: high for blunt stacks, low for hills. */
-export function pillarGeometry(radius: number, height: number, seed: number, peak = 9) {
-  const geometry: BufferGeometry = new CylinderGeometry(1, 1, 1, 72, 44, false);
+export function pillarGeometry(radius: number, height: number, seed: number, peak = 9, detail = 1) {
+  const geometry: BufferGeometry = new CylinderGeometry(1, 1, 1, Math.round(72 * detail), Math.round(44 * detail), false);
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i++) {
     const [x, z] = [position.getX(i), position.getZ(i)];
@@ -128,7 +128,7 @@ export function pillarGeometry(radius: number, height: number, seed: number, pea
 }
 
 /** Far islands, near stacks and the lighthouse. */
-export function createLand(far: Material, rock: Material, hills: Material, built: Material, beacon: Object3D) {
+export function createLand(far: Material, rock: Material, hills: Material, built: Material, beacon: Object3D, detail = 1) {
   const group = new Group();
   const geometries: BufferGeometry[] = [];
   const add = (
@@ -144,11 +144,12 @@ export function createLand(far: Material, rock: Material, hills: Material, built
     mesh.layers.enable(1);
     geometries.push(geometry);
     parent.add(mesh);
+    return mesh;
   };
 
   islands.forEach((i) => add(islandGeometry(i.width, i.height, i.seed), far, i.x, 0, i.z));
 
-  mountains.forEach((m) => add(pillarGeometry(m.radius, m.height, m.seed, 2.8), hills, m.x, 0, m.z));
+  const peaks = mountains.map((m) => add(pillarGeometry(m.radius, m.height, m.seed, 2.8, detail), hills, m.x, 0, m.z));
 
   const stacks = { port: new Group(), starboard: new Group(), farStarboard: new Group() };
   for (const name of Object.keys(clusters) as Cluster[]) {
@@ -156,7 +157,7 @@ export function createLand(far: Material, rock: Material, hills: Material, built
     const stack = stacks[name];
     stack.position.z = z;
     group.add(stack);
-    pillars.forEach((p) => add(pillarGeometry(p.radius, p.height, p.seed), rock, p.x, 0, p.z, stack));
+    pillars.forEach((p) => add(pillarGeometry(p.radius, p.height, p.seed, 9, detail), rock, p.x, 0, p.z, stack));
   }
 
   const tower = (geometry: BufferGeometry, y: number) =>
@@ -177,5 +178,9 @@ export function createLand(far: Material, rock: Material, hills: Material, built
   };
   arrange({ left: -51, right: 44, stroke: 17 });
 
-  return { group, arrange, dispose: () => geometries.forEach((geometry) => geometry.dispose()) };
+  /** Brings the mountains in where a tall screen can see them. */
+  const gather = (stacked: boolean) =>
+    peaks.forEach((peak, i) => (peak.position.x = mountains[i].x * (stacked ? 0.72 : 1)));
+
+  return { group, arrange, gather, dispose: () => geometries.forEach((geometry) => geometry.dispose()) };
 }

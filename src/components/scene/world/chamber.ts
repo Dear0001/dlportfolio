@@ -73,7 +73,7 @@ interface ChamberMaterials {
   packet: Material;
 }
 
-export function createChamber(shared: Record<string, IUniform>, materials: ChamberMaterials) {
+export function createChamber(shared: Record<string, IUniform>, materials: ChamberMaterials, detail = 1) {
   const group = new Group();
   const owned: { dispose: () => void }[] = [];
   const stone: BufferGeometry[] = [];
@@ -166,7 +166,7 @@ export function createChamber(shared: Record<string, IUniform>, materials: Chamb
     group.add(first);
   }
   for (const [x, height, seed] of [[-122, 138, 211], [124, 118, 223]]) {
-    const geometry = pillarGeometry(56, height, seed, 2.8);
+    const geometry = pillarGeometry(56, height, seed, 2.8, detail);
     const peak = new Mesh(geometry, materials.hills);
     peak.position.set(x, 0, FRONT - 34);
     peak.layers.enable(1);

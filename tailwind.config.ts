@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
 import scrollbarHide from "tailwind-scrollbar-hide";
 
@@ -127,6 +128,11 @@ export default {
 	},
 	plugins: [
 		tailwindcssAnimate,
-		scrollbarHide
+		scrollbarHide,
+		// One column with the 3D world behind it: each block makes room for what
+		// stands above its words. Without 3D those rooms would only be empty.
+		plugin(({ addVariant }) =>
+			addVariant('live', '@media (max-width: 1023px) { [data-world-live] & }')
+		)
 	],
 } satisfies Config;

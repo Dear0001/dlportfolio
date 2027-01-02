@@ -14,7 +14,7 @@ export const Contact = () => (
     className="room scroll-mt-16 overflow-x-clip bg-[linear-gradient(transparent,hsl(var(--background))_9rem)] text-foreground lg:flex lg:min-h-[100svh] lg:scroll-mt-0 lg:items-center"
   >
     <div className="shell grid gap-14 pb-20 pt-40 md:pb-28 lg:grid-cols-12 lg:items-center lg:gap-10">
-      <div className="shaded sunlit min-w-0 lg:col-span-6">
+      <div data-reveal-stagger className="shaded sunlit min-w-0 lg:col-span-6">
         <h2
           id="contact-title"
           className="display text-4xl md:text-6xl lg:text-[clamp(3rem,4.5vw,4.25rem)]"
@@ -57,7 +57,7 @@ export const Contact = () => (
         </ul>
       </div>
 
-      <div className="min-w-0 rounded-md border bg-card p-6 sm:p-8 lg:col-span-5 lg:col-start-8">
+      <div data-reveal className="min-w-0 rounded-md border bg-card p-6 sm:p-8 lg:col-span-5 lg:col-start-8">
         <ContactForm />
       </div>
     </div>

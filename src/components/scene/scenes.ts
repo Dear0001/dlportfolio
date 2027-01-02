@@ -36,6 +36,8 @@ export interface SceneLook {
   stars: number;
   /** Height of the horizon line, as a fraction of the viewport from the top. */
   horizonY: number;
+  /** The same in the 3D world on narrow screens, where the words go underneath. */
+  stackedHorizonY?: number;
 }
 
 export const scenes: Record<SceneName, SceneLook> = {
@@ -89,6 +91,7 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 14,
     stars: 0.9,
     horizonY: 0.62,
+    stackedHorizonY: 0.46,
   },
   projects: {
     zenith: "#0b1119",
@@ -106,10 +109,11 @@ export const scenes: Record<SceneName, SceneLook> = {
     sunElevation: 0.4,
     stars: 0.5,
     horizonY: 0.72,
+    stackedHorizonY: 0.6,
   },
   destination: {
-    zenith: "#a3b4c0",
-    horizon: "#ffdfb8",
+    zenith: "#8ba4b6",
+    horizon: "#ffd5a4",
     falloff: 3.4,
     sharpness: 1.1,
     sea: "#8b9a9b",
@@ -119,8 +123,9 @@ export const scenes: Record<SceneName, SceneLook> = {
     cloudAmount: 0.6,
     sun: "#ffe4bd",
     sunAmount: 0.85,
-    sunAzimuth: -2,
-    sunElevation: 4.5,
+    // Straight ahead, so it rises inside the gate at the end of the terrace.
+    sunAzimuth: 0,
+    sunElevation: 4.2,
     stars: 0,
     horizonY: 0.6,
   },
@@ -186,6 +191,24 @@ export const stops = [
 ] as const;
 
 export type StopName = (typeof stops)[number]["name"];
+
+/** Below this width the page is one column, and the 3D world composes for it. */
+export const STACKED_BELOW = 1024;
+
+/**
+ * On narrow screens each thing stands above its words instead of beside them.
+ * The camera keeps to its own path and looks sideways by this much: how far
+ * across for each unit ahead.
+ */
+export const stackedAim: Partial<Record<StopName, number>> = {
+  gateway: 0.19,
+  services: 0.33,
+  data: -0.29,
+  support: 0.1,
+  quiet: 0.1,
+  "quiet-end": 0.06,
+  exhibition: 0.11,
+};
 
 export const stopIndex = (name: string) => stops.findIndex((stop) => stop.name === name);
 

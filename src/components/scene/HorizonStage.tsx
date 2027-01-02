@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import { halls, PaintedHall, PaintedScene } from "./PaintedScene";
@@ -15,17 +15,39 @@ import {
 
 const HorizonCanvas = dynamic(() => import("./HorizonCanvas"), { ssr: false });
 
-/** Wide screens with a real GPU, and nobody asking for less. */
+/**
+ * Any screen with a real GPU, and nobody asking for less. Phones get a lighter
+ * build of the same world, and lose it again if they cannot keep up with it
+ * (see HorizonCanvas), so their size is no reason to leave it out.
+ */
 const canRunWebGL = () => {
-  if (!window.matchMedia("(min-width: 1024px)").matches) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (connection?.saveData) return false;
+  const { connection, deviceMemory = 8 } = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+    deviceMemory?: number;
+  };
+  if (connection?.saveData || deviceMemory < 2) return false;
   const gl = document
     .createElement("canvas")
     .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   gl?.getExtension("WEBGL_lose_context")?.loseContext();
   return gl !== null;
+};
+
+/**
+ * Runs `change`, which may resize things above, and puts whatever the reader
+ * was looking at back where it was on the screen.
+ */
+const holdPlace = (change: () => void) => {
+  const middle = window.innerHeight / 2;
+  const place = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]")).findLast(
+    (el) => el.getBoundingClientRect().top <= middle
+  );
+  const before = place?.getBoundingClientRect().top;
+  change();
+  if (!place || before === undefined) return;
+  const moved = place.getBoundingClientRect().top - before;
+  if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: "instant" });
 };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -58,7 +80,10 @@ export const HorizonStage = () => {
       let time = 0;
       regions.forEach((region, i) => {
         const own = sceneNames.indexOf(region.dataset.scene as SceneName);
-        const { top } = region.getBoundingClientRect();
+        const { top, height: length } = region.getBoundingClientRect();
+        // Moves the painted version: 0 as a scene arrives, 1 as it is left.
+        const through = clamp01((height - top) / (length + height));
+        layers.current[own]?.style.setProperty("--through", through.toFixed(3));
         if (top <= probe) {
           time = own;
           return;
@@ -93,7 +118,9 @@ export const HorizonStage = () => {
 
       // Each painted scene covers the one before it as its hour arrives.
       layers.current.forEach((layer, i) => {
-        if (layer) layer.style.opacity = i === 0 ? "1" : String(clamp01(time - i + 1));
+        if (!layer) return;
+        layer.style.opacity = i === 0 ? "1" : String(clamp01(time - i + 1));
+        layer.style.setProperty("--leaving", clamp01(time - i).toFixed(3));
       });
 
       setActive(
@@ -110,7 +137,11 @@ export const HorizonStage = () => {
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
+    // Opening details, or the 3D layout arriving, moves every stop below it.
+    const length = new ResizeObserver(schedule);
+    length.observe(document.body);
     return () => {
+      length.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
@@ -119,23 +150,26 @@ export const HorizonStage = () => {
     };
   }, []);
 
-  // A window made narrow goes back to the 2D version and its layout.
+  // Someone who turns motion off while reading gets the still version at once.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => {
-      if (!wide.matches) setReady(false);
-      setWebgl(wide.matches && canRunWebGL());
+      if (still.matches) setReady(false);
+      setWebgl(canRunWebGL());
     };
-    wide.addEventListener("change", onChange);
-    return () => wide.removeEventListener("change", onChange);
+    still.addEventListener("change", onChange);
+    return () => still.removeEventListener("change", onChange);
   }, []);
 
   // The name stands in the 3D sea, so the heading on the page steps aside.
   const live = webgl && ready;
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-world-live", live);
-    return () => document.documentElement.removeAttribute("data-world-live");
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.hasAttribute("data-world-live") === live) return;
+    holdPlace(() => root.toggleAttribute("data-world-live", live));
   }, [live]);
+  // Only on the way out: clearing it between changes would lose the place.
+  useLayoutEffect(() => () => document.documentElement.removeAttribute("data-world-live"), []);
 
   // The 3D world is an upgrade. It waits until the page is loaded and idle,
   // and the loading screen has gone: starting it would make the fade stutter.

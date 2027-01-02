@@ -4,7 +4,7 @@ import { ProjectScene } from "./ProjectScene";
 /** Work built with other people: the last two rooms. */
 export const TeamProjects = ({ projects, mirrored }: { projects: Project[]; mirrored?: boolean }) => (
   <section aria-labelledby="team-projects-title">
-    <div className="shell flex items-center py-16 lg:min-h-[32svh]">
+    <div data-reveal className="shell flex items-center py-16 lg:min-h-[32svh]">
       <h3 id="team-projects-title" className="display text-3xl md:text-5xl">
         Team projects
       </h3>
