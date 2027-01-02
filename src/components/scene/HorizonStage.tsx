@@ -12,6 +12,7 @@ import {
   route,
   type SceneName,
 } from "./scenes";
+import { setVisit } from "./visit";
 
 const HorizonCanvas = dynamic(() => import("./HorizonCanvas"), { ssr: false });
 
@@ -62,6 +63,8 @@ export const HorizonStage = () => {
   const [webgl, setWebgl] = useState(false);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(true);
+  /** Settled that there will be no 3D, so the still version can be offered. */
+  const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
     const regions = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
@@ -155,7 +158,9 @@ export const HorizonStage = () => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => {
       if (still.matches) setReady(false);
-      setWebgl(canRunWebGL());
+      const able = canRunWebGL();
+      setWebgl(able);
+      setDeclined(!able);
     };
     still.addEventListener("change", onChange);
     return () => still.removeEventListener("change", onChange);
@@ -168,8 +173,14 @@ export const HorizonStage = () => {
     if (root.hasAttribute("data-world-live") === live) return;
     holdPlace(() => root.toggleAttribute("data-world-live", live));
   }, [live]);
+  useEffect(() => {
+    setVisit({ by: live ? "world" : declined ? "picture" : "nobody" });
+  }, [live, declined]);
   // Only on the way out: clearing it between changes would lose the place.
-  useLayoutEffect(() => () => document.documentElement.removeAttribute("data-world-live"), []);
+  useLayoutEffect(() => () => {
+    document.documentElement.removeAttribute("data-world-live");
+    setVisit({ aboard: false, by: "nobody" });
+  }, []);
 
   // The 3D world is an upgrade. It waits until the page is loaded and idle,
   // and the loading screen has gone: starting it would make the fade stutter.
@@ -180,7 +191,7 @@ export const HorizonStage = () => {
       const screen = document.querySelector(".loader");
       await Promise.allSettled(screen?.getAnimations().map((a) => a.finished) ?? []);
       if (!current) return;
-      const run = () => canRunWebGL() && setWebgl(true);
+      const run = () => (canRunWebGL() ? setWebgl(true) : setDeclined(true));
       if ("requestIdleCallback" in window) idle = requestIdleCallback(run, { timeout: 1500 });
       else run();
     };
@@ -225,6 +236,7 @@ export const HorizonStage = () => {
             onFail={() => {
               setWebgl(false);
               setReady(false);
+              setDeclined(true);
             }}
           />
         </div>

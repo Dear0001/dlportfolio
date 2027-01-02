@@ -39,6 +39,8 @@ import {
 } from "../scenes";
 import {
   chamberFragment,
+  contactFragment,
+  contactVertex,
   galleryFragment,
   galleryVertex,
   depthFragment,
@@ -56,13 +58,15 @@ import {
   worldVertex,
 } from "../shaders";
 import { createAtmosphere } from "./atmosphere";
-import { createBoat, LANTERN } from "./boat";
+import { boatSpot, visit } from "../visit";
+import { createBoat, LANTERN, STAND } from "./boat";
 import { createChamber } from "./chamber";
 import { BACK, createGallery, FRONT, rooms } from "./gallery";
 import { createHall, MOUTH } from "./hall";
 import { createLand } from "./land";
 import { createTerrace } from "./terrace";
 import { createPictures } from "./pictures";
+import { createTraveller } from "./traveller";
 import { createNameLetters, type LetterBox } from "./nameLetters";
 
 /*
@@ -137,6 +141,26 @@ const SPREAD = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
 
 /** How far in the opening has brought the camera: through the name halfway. */
 const travelled = (progress: number) => 140 * progress + 120 * progress * progress;
+
+/** Where there is open water to board the boat on, in stops. */
+const LANDINGS = [
+  [0, 0.28],
+  [0.8, 1.3],
+  [stopIndex("destination") - 0.3, ARRIVAL + 0.5],
+];
+
+/** Seconds to come alongside, and to go back. */
+const APPROACH = 3.4;
+const DEPART = 2.4;
+
+/** How far round the boat turns, so that the bow is in view. */
+const BROADSIDE = -1.95;
+
+/** The view from alongside. Stacked puts him above the words instead of beside them. */
+const ALONGSIDE = {
+  beside: { distance: 3.9, height: 1.5, aside: 0.18, horizonY: 0.5 },
+  stacked: { distance: 5.2, height: 1.5, aside: 0, horizonY: 0.34 },
+};
 
 interface Frame {
   gl: WebGLRenderer;
@@ -239,6 +263,7 @@ export function createWorld({ lite = false } = {}) {
       depthWrite: false,
     }),
   };
+  materials.wood.defines.WOOD = "";
   if (lite) for (const material of Object.values(materials)) material.defines.LITE = "";
   const glow = (uCool = 0) =>
     new ShaderMaterial({
@@ -278,7 +303,17 @@ export function createWorld({ lite = false } = {}) {
   const land = createLand(materials.far, materials.rock, materials.hills, materials.built, beacon, lite ? 0.55 : 1);
   const letters = createNameLetters(materials.letters);
   letters.group.position.z = -NAME_DISTANCE;
-  const boat = createBoat(materials.wood);
+  const contact = new ShaderMaterial({
+    vertexShader: contactVertex,
+    fragmentShader: contactFragment,
+    transparent: true,
+    depthWrite: false,
+  });
+  const boat = createBoat(materials.wood, contact);
+  // Part of the boat, so the two can only ever move together.
+  const traveller = createTraveller(u);
+  traveller.group.position.set(STAND.x, STAND.y, STAND.z);
+  boat.group.add(traveller.group);
   const lampLight = glow();
   const hall = createHall(materials.hall, lampLight);
   const pictures = createPictures(u, materials.plinth, materials.rock, materials.gallery);
@@ -321,6 +356,12 @@ export function createWorld({ lite = false } = {}) {
   /** One column of words, so the camera centres each thing above them. */
   let stacked = false;
   let aspect = 1;
+  /** 0 on the way through the page, 1 alongside the boat. */
+  let near = 0;
+  let present = false;
+  const berth = new Vector3();
+  const mark = new Vector3();
+  const eye = new Vector3();
 
   /** Blend two neighbouring scenes into the shared uniforms. */
   const applyTime = (time: number) => {
@@ -391,7 +432,7 @@ export function createWorld({ lite = false } = {}) {
   /** Everything beside the camera's path comes closer in on a narrow screen. */
   const narrowly = (x: number) => (stacked ? x * Math.min(1, 0.25 + aspect * 0.45) : x);
 
-  const moveBoat = (at: number, delta: number) => {
+  const moveBoat = (at: number, delta: number, turned: number) => {
     const p = Math.min(at, 1);
     const chapter = onRoute(Math.max(at, 1));
     const z = (at < 1 ? -travelled(at) : chapter.z) - 47 - 62 * p;
@@ -412,10 +453,11 @@ export function createWorld({ lite = false } = {}) {
     group.rotation.set(
       Math.sin(elapsed * 0.7) * 0.02,
       // Lies slightly across the water until it has to thread the letters.
-      -0.5 * beside - Math.max(-0.3, Math.min(0.3, turn * 0.04)),
+      mix(-0.5 * beside - Math.max(-0.3, Math.min(0.3, turn * 0.04)), BROADSIDE, turned),
       Math.sin(elapsed * 1.1) * 0.035
     );
     group.updateMatrixWorld();
+    boat.stir(elapsed);
 
     const lamp = u.uLamp.value.set(LANTERN.x, LANTERN.y, LANTERN.z);
     group.localToWorld(lamp);
@@ -423,6 +465,44 @@ export function createWorld({ lite = false } = {}) {
     const flicker = 0.92 + 0.05 * Math.sin(elapsed * 7.3) + 0.03 * Math.sin(elapsed * 12.1);
     lantern.material.uniforms.uPower.value = flicker;
     u.uLampPower.value = 0.75 * flicker;
+  };
+
+  /** Brings the camera alongside. Returns how far that has got, eased. */
+  const approach = (delta: number) => {
+    const { aboard } = visit();
+    near = Math.min(1, Math.max(0, near + (aboard && present ? delta / APPROACH : -delta / DEPART)));
+    return near * near * near * (near * (near * 6 - 15) + 10);
+  };
+
+  const comeAlongside = (camera: PerspectiveCamera, closeness: number) => {
+    const view = stacked ? ALONGSIDE.stacked : ALONGSIDE.beside;
+    const { position } = boat.group;
+    // Where the bench will be once the boat has turned, without its rocking.
+    berth.set(position.x + Math.sin(BROADSIDE) * STAND.z, view.height, position.z + Math.cos(BROADSIDE) * STAND.z + view.distance);
+    berth.x += sway.x * 0.12 + Math.sin(elapsed * 0.2) * 0.05;
+    berth.y += sway.y * 0.06;
+    camera.position.lerp(berth, closeness);
+  };
+
+  /** However the boat lies, the drawing faces the camera. */
+  const moveTraveller = (camera: PerspectiveCamera) => {
+    boat.group.worldToLocal(eye.copy(camera.position));
+    traveller.update(elapsed, Math.atan2(eye.x - STAND.x, eye.z - STAND.z));
+  };
+
+  /** Tells the page where the boat is, for the button that boards it. */
+  const reportSpot = (camera: PerspectiveCamera, at: number, width: number, height: number) => {
+    if (!boatSpot.show) return;
+    const open = present && near === 0 && LANDINGS.some(([from, to]) => at >= from && at <= to);
+    if (!open) return boatSpot.show(null);
+    mark.copy(boat.group.position).setY(1.3);
+    const away = camera.position.z - mark.z;
+    mark.project(camera);
+    boatSpot.show({
+      x: (mark.x * 0.5 + 0.5) * width,
+      y: (0.5 - mark.y * 0.5) * height,
+      size: ((8.4 / away) * height) / (2 * SPREAD),
+    });
   };
 
   return {
@@ -478,15 +558,20 @@ export function createWorld({ lite = false } = {}) {
           markCompiled();
         });
       }
+      present ||= traveller.arrive(gl);
       if (!root.visible) return;
       const time = timeOfDay.current;
-      const horizonY = applyTime(time);
+      const closeness = approach(step);
+      const view = stacked ? ALONGSIDE.stacked : ALONGSIDE.beside;
+      const horizonY = mix(applyTime(time), view.horizonY, closeness);
 
       // Wheels move in steps; the camera should not.
       progress = progress === null ? route.current : follow(progress, route.current, 7, step);
-      const aside = moveCamera(camera, progress, step);
+      const aside = mix(moveCamera(camera, progress, step), view.aside, closeness);
       letters.open(ramp(0.05, 0.3, progress));
-      moveBoat(progress, step);
+      moveBoat(progress, step, closeness);
+      if (near > 0) comeAlongside(camera, closeness);
+      if (present) moveTraveller(camera);
       sky.position.set(camera.position.x, 0, camera.position.z);
       sea.position.set(camera.position.x, 0, camera.position.z - 1900);
       letters.group.visible = progress < 0.75;
@@ -517,6 +602,7 @@ export function createWorld({ lite = false } = {}) {
       // perfectly level and lands on an exact line the layout can use.
       camera.setViewOffset(width, height, aside * width, (0.5 - horizonY) * height, width, height);
       camera.updateMatrixWorld();
+      reportSpot(camera, progress, width, height);
 
       // The same view from below the surface is what the water reflects.
       pictures.update(progress, camera, width, height, step);
@@ -544,6 +630,9 @@ export function createWorld({ lite = false } = {}) {
       land.dispose();
       letters.dispose();
       boat.dispose();
+      traveller.dispose();
+      contact.dispose();
+      boatSpot.show?.(null);
       hall.dispose();
       pictures.dispose();
       chamber.dispose();

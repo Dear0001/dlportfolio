@@ -3,12 +3,12 @@ import { Section } from "@/components/shared/Section";
 import type { SkillItem, SkillUse } from "@/types/common.types";
 import { cn } from "@/lib/utils";
 
-const useLabel: Record<SkillUse, string> = {
+export const useLabel: Record<SkillUse, string> = {
   professional: "Used in my professional work",
   project: "Used in a project on this site",
 };
 
-const UseMark = ({ use }: { use: SkillUse }) => (
+export const UseMark = ({ use }: { use: SkillUse }) => (
   <span
     aria-hidden="true"
     className={cn(
@@ -18,7 +18,7 @@ const UseMark = ({ use }: { use: SkillUse }) => (
   />
 );
 
-const SkillList = ({ items, className }: { items: SkillItem[]; className?: string }) => (
+export const SkillList = ({ items, className }: { items: SkillItem[]; className?: string }) => (
   <ul className={cn("flex flex-wrap gap-x-5 gap-y-1.5", className)}>
     {items.map((item) => (
       <li key={item.name} className={cn(!item.use && "text-muted-foreground")}>

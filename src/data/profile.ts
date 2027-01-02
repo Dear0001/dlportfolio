@@ -29,6 +29,16 @@ export const profile: Profile = {
   },
 };
 
+/** What the visitor reads on reaching the boat. */
+export const voyage = {
+  line: "Building, learning and exploring beyond the code.",
+  story:
+    "Every journey begins somewhere. Mine continues through learning, engineering and creating meaningful digital products.",
+  /** Above everything he knows, at the last landing. */
+  cargo: "What I carry with me",
+  cargoIntro: "Everything I've learned on the way here, and where I've used it.",
+};
+
 export const about = {
   belief:
     "I believe good software engineering is not just about writing code. It's about building systems that are reliable, understandable, maintainable, and useful to real people.",

@@ -15,7 +15,9 @@ const air = /* glsl */ `
   // One texture read instead of four hashes; eased so the grid never shows.
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p);
-    return texture2D(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0).r;
+    // The level is given because this runs in loops and after early returns, where
+    // the GPU cannot work one out. The texture only has the one.
+    return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r;
   }
 
   float fbm(vec2 p, int octaves) {
@@ -108,12 +110,20 @@ export const skyFragment = /* glsl */ `
 `;
 
 export const worldVertex = /* glsl */ `
+  #ifdef WOOD
+    varying vec3 vLocal;
+    varying vec2 vPlank;
+  #endif
   varying vec3 vWorld;
   varying vec3 vNormalW;
   void main() {
     vec4 w = modelMatrix * vec4(position, 1.0);
     vWorld = w.xyz;
     vNormalW = normalize(mat3(modelMatrix) * normal);
+    #ifdef WOOD
+      vLocal = position;
+      vPlank = uv;
+    #endif
     gl_Position = projectionMatrix * viewMatrix * w;
   }
 `;
@@ -214,6 +224,10 @@ export const solidFragment = /* glsl */ `
   varying vec3 vNormalW;
   uniform vec3 uLand;
   uniform float uTint, uRough, uSheen, uGrowth, uPale;
+  #ifdef WOOD
+    varying vec3 vLocal;
+    varying vec2 vPlank;
+  #endif
   ${air}
   void main() {
     if (vWorld.y < 0.0) discard;
@@ -232,6 +246,16 @@ export const solidFragment = /* glsl */ `
     // Cut stone keeps its own pale colour whatever the land around it.
     vec3 land = mix(uLand, dot(uLand, vec3(0.34)) * vec3(1.12, 1.05, 0.94), uPale);
     vec3 base = land * uTint * (1.0 + grit * (0.5 + uRough));
+    #ifdef WOOD
+      // Grain and planks, for when the boat is seen from close by.
+      float close = 1.0 - smoothstep(8.0, 30.0, dist);
+      float fibre = noise(vec2(vLocal.z * 2.2, (vLocal.x + vLocal.y * 1.3) * 46.0)) + noise(vec2(vLocal.z * 7.0, (vLocal.x - vLocal.y) * 110.0)) - 1.0;
+      float seam = smoothstep(0.42, 0.48, abs(fract(vPlank.y) - 0.5)) * step(0.01, vPlank.y);
+      float board = hash(vec2(floor(vPlank.y), 3.0)) - 0.5;
+      // Its own warm brown, whatever colour the land is.
+      vec3 timber = dot(base, vec3(0.34)) * vec3(1.62, 1.16, 0.8);
+      base = mix(base, timber * (1.0 + fibre * 0.3 + board * 0.25) * (1.0 - seam * 0.5), close);
+    #endif
     // Scrub holds on wherever the rock is flat enough.
     float scrub = min(uGrowth, 1.0) * smoothstep(0.25, 0.6, n.y + grit * 1.5 + (uGrowth - 1.0) * 0.55) * smoothstep(4.0, 9.0, vWorld.y);
     base = mix(base, uLand * vec3(0.5, 0.66, 0.42), scrub);
@@ -555,5 +579,93 @@ export const birdFragment = /* glsl */ `
   uniform vec3 uZenith;
   void main() {
     gl_FragColor = vec4(uZenith * 0.42, 1.0);
+  }
+`;
+
+/**
+ * The traveller in the boat: a drawing on a sheet, 910 by 760. Places in it are
+ * given in its own pixels, from the top left.
+ */
+export const travellerVertex = /* glsl */ `
+  uniform float uTime, uScale;
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  void main() {
+    vUv = uv;
+    vec2 p = vec2(uv.x * 910.0, (1.0 - uv.y) * 760.0);
+    vec2 move = vec2(0.0);
+
+    // The chest fills, and lifts everything above the waist a little.
+    float breath = sin(uTime * 1.6);
+    vec2 chest = (p - vec2(545.0, 350.0)) / vec2(130.0, 110.0);
+    move += (p - vec2(545.0, 350.0)) * 0.012 * breath * exp(-dot(chest, chest));
+    move.y -= 1.8 * breath * smoothstep(520.0, 330.0, p.y);
+
+    // The head tips about the neck, and the hair moves most at its ends.
+    float head = smoothstep(285.0, 205.0, p.y) * (1.0 - smoothstep(690.0, 750.0, p.x));
+    float tip = (sin(uTime * 0.62) * 0.7 + sin(uTime * 1.13) * 0.3) * 0.035;
+    vec2 arm = p - vec2(565.0, 262.0);
+    move += vec2(-arm.y, arm.x) * tip * head;
+    move.x += sin(uTime * 2.4 + p.x * 0.03) * 2.6 * smoothstep(110.0, 20.0, p.y);
+
+    // One hand works the rope, which swings below it; the other leans on the oar.
+    float rope = smoothstep(690.0, 790.0, p.x);
+    move.y += sin(uTime * 1.1) * 5.0 * rope;
+    move.x += sin(uTime * 1.5 - p.y * 0.008) * 0.05 * max(p.y - 250.0, 0.0) * smoothstep(745.0, 785.0, p.x);
+    move.y += sin(uTime * 0.9) * 7.0 * smoothstep(400.0, 0.0, p.x);
+
+    vec4 w = modelMatrix * vec4(position + vec3(move.x, -move.y, 0.0) * uScale, 1.0);
+    vWorld = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }
+`;
+
+export const travellerFragment = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorld;
+  uniform sampler2D uPicture;
+  uniform float uBlink;
+  ${air}
+  void main() {
+    vec4 art = texture2D(uPicture, vUv);
+    if (art.a < 0.02 || vWorld.y < 0.0) discard;
+    vec2 p = vec2(vUv.x * 910.0, (1.0 - vUv.y) * 760.0);
+
+    // Closed lids, drawn over each eye from the top down.
+    for (int i = 0; i < 2; i++) {
+      vec2 e = (p - (i == 0 ? vec2(566.0, 154.0) : vec2(621.0, 154.0))) / (i == 0 ? vec2(15.0, 15.0) : vec2(13.0, 15.0));
+      float within = 1.0 - smoothstep(0.85, 1.05, length(e));
+      float edge = mix(-1.1, 0.55, uBlink);
+      float lid = within * (1.0 - smoothstep(edge - 0.08, edge + 0.08, e.y)) * step(0.02, uBlink);
+      float lash = within * (1.0 - smoothstep(0.1, 0.22, abs(e.y - edge + 0.25 * e.x * e.x))) * step(0.3, uBlink);
+      art.rgb = mix(mix(art.rgb, vec3(0.93, 0.72, 0.52), lid), vec3(0.12, 0.08, 0.07), lash);
+    }
+
+    // The drawing was made in daylight. Here it takes on the light of the hour.
+    vec3 light = mix(uHorizon, uZenith, 0.35);
+    light = mix(vec3(dot(light, vec3(0.33))), light, 0.6) * 0.72 + 0.34;
+    vec3 c = art.rgb * min(light, vec3(1.04));
+    c += art.rgb * vec3(1.0, 0.6, 0.28) * lamplight(vWorld) * 0.4;
+    // The sun catches the edge that is turned to it.
+    float inside = texture2D(uPicture, vUv + vec2(-0.0015, 0.004)).a;
+    c += uSun * uSunAmount * (1.0 - inside) * 0.28;
+    gl_FragColor = vec4(grain(mist(c, distance(cameraPosition, vWorld))), art.a);
+  }
+`;
+
+/** A soft shadow under something resting on a surface. */
+export const contactFragment = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    float d = length(vUv - 0.5) * 2.0;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 0.6 * smoothstep(1.0, 0.15, d));
+  }
+`;
+
+export const contactVertex = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;

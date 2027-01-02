@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { PerspectiveCamera } from "three";
 import { CAMERA_HEIGHT, FIELD_OF_VIEW, route } from "./scenes";
+import { visit } from "./visit";
 import { createWorld } from "./world/createWorld";
 import { measureLetters } from "./world/nameLetters";
 
@@ -44,6 +45,9 @@ const Clock = ({ active, moved }: { active: boolean; moved: Moved }) => {
         last = route.current;
         moved.current = now;
       }
+      // Nothing scrolls during a visit, but every frame counts, and so does the
+      // way back after it.
+      if (visit().aboard) moved.current = now + REST_MS;
       odd = !odd;
       if (odd || now - moved.current < REST_MS) advance(now / 1000);
     };

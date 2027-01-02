@@ -1,4 +1,5 @@
 import { closing } from "@/data/photography";
+import { StillBoatButton } from "@/features/journey/components/BoatJourney";
 
 /** The closing words, standing in the sunrise between the columns. */
 export const ClosingScene = () => {
@@ -15,6 +16,9 @@ export const ClosingScene = () => {
         </span>{" "}
         <span data-reveal className="mx-auto mt-[0.45em] block max-w-[17em]">
           {building}
+        </span>
+        <span className="mt-6 block font-sans text-base font-medium leading-normal tracking-normal">
+          <StillBoatButton ending />
         </span>
       </p>
     </section>

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { NAME_DROP, scenes } from "@/components/scene/scenes";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/profile";
+import { StillBoatButton } from "@/features/journey/components/BoatJourney";
 
 /** Staggered entrance delay for the hero's supporting pieces. */
 const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as CSSProperties;
@@ -63,6 +64,7 @@ export const HeroSection = () => (
       </div>
       <div className="flex items-end justify-between text-sm [text-shadow:0_0_14px_rgb(6_9_13/0.9),0_0_4px_rgb(6_9_13/0.7)]">
         <p>Based in Cambodia</p>
+        <StillBoatButton />
         <a href="#journey" className="inline-flex items-center gap-3 transition-colors hover:text-foreground">
           Scroll to enter
           <span aria-hidden="true" className="relative h-9 w-px overflow-hidden bg-foreground/25">

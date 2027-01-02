@@ -18,6 +18,7 @@ import { EngineeringApproach } from "@/features/engineering/components/Engineeri
 import { Experience } from "@/features/experience/components/Experience";
 import { HeroSection } from "@/features/hero/components/HeroSection";
 import { HeroSkeleton } from "@/features/hero/components/HeroSkeleton";
+import { BoatJourney } from "@/features/journey/components/BoatJourney";
 import { PersonalJourney } from "@/features/journey/components/PersonalJourney";
 import { FeaturedProjects } from "@/features/projects/components/FeaturedProjects";
 import { TechnicalSkills } from "@/features/skills/components/TechnicalSkills";
@@ -108,6 +109,7 @@ export default function HomePage() {
           </div>
         </main>
         <Footer />
+        <BoatJourney />
       </div>
     </PageTransition>
   );
